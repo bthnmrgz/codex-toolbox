@@ -1,66 +1,35 @@
 # Codex Usage
 
-See how many credits a Codex chat may have used and compare its share of the weekly allowance across plans.
+See how many tokens your current Codex chat has used, what those tokens would cost through the API, and how much of your weekly allowance the chat accounts for.
 
-The Mac app puts a token counter beside **Share**. It follows the active local chat and opens to **Credits**, with **Compare** one tab away. The optional Codex plugin shows a compact summary for the current chat.
+[Install](#install) · [Use the counter](#use-the-counter) · [How the numbers work](#how-the-numbers-work) · [Compare plans](#compare-plans) · [Advanced](#advanced) · [Privacy](#local-data) · [Türkçe](README.tr.md)
 
-[Install](#install) · [Compare plans](#compare-plans) · [How the numbers work](#how-the-numbers-work) · [Local data](#local-data) · [Türkçe](README.tr.md)
+The Mac app follows the active local chat. Click the counter beside **Share** to open **Credits**. Switch to **Compare** to see how the same work would fit on other plans.
 
 <p>
-  <img src="docs/mac-credits.png" width="365" alt="Estimated credits for new context, reused context and model replies">
-  <img src="docs/mac-compare.png" width="365" alt="The same sample chat on Plus, Pro 100, Pro 200 and Pro 500, with the current plan marked">
+  <img src="docs/mac-credits.png" width="365" alt="Credits for a sample chat. 101,163 tokens, 5.13 estimated credits and a $0.21 API equivalent.">
+  <img src="docs/mac-compare.png" width="365" alt="The same chat would use about 147.65% of a Plus weekly allowance and 5.68% on Pro 500.">
 </p>
 
-Screenshots use sample data. Codex Usage is an independent project unaffiliated with OpenAI.
+This example chat used an estimated **5.13 credits**. The same tokens would cost about **$0.21** at standard API rates. The app calculates that comparison locally, without an API key or an extra charge.
 
-## Use the counter
+<details>
+<summary>See a second example in dark mode</summary>
 
-- Click the counter or press **⌥⌘P** with Codex in front. Hover over it for exact counts and the weekly reset time.
-- In **Credits**, click **Standard rates** beside the model name to see token counts and rates. Open **Advanced** for input, files, commands and outputs.
-- Click the chat title to track a specific chat. Choose **Follow the active chat** to resume automatic tracking. Restarting also restores automatic tracking.
-- Switch visible tabs with **←** and **→**. Press **Esc** to return from Advanced or the chat picker. On the main panel, press **Esc** or click outside to close it.
-- Right-click the counter for positioning, appearance and startup options. Native settings are in Turkish. Usage views are in English.
+<p>
+  <img src="docs/mac-credits-dark.png" width="365" alt="A smaller chat in dark mode with a sub-cent API estimate of $0.0072.">
+  <img src="docs/mac-compare-dark.png" width="365" alt="The smaller chat’s estimated weekly share on four plans in dark mode.">
+</p>
 
-## Compare plans
+</details>
 
-Select **Compare** next to **Credits** on the Mac or under the weekly estimate in the plugin. Each row estimates how much of that plan’s weekly allowance the selected chat would use. Your plan is marked, and the Mac panel keeps the credit estimate visible at the top. A result of **125%** means this work would exceed one weekly allowance by a quarter. Opening Compare sends nothing to the chat.
-
-The calculation starts with this chat’s estimated share in the current quota period. It multiplies that share by the ratio of the current plan’s capacity to the target plan’s capacity for the same model. If the target plan has twice the capacity, a 6% share becomes 3%.
-
-[OpenAI’s plan comparison](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers) gives no exact weekly conversion ratios. We use a bundled [ModelDial snapshot](https://modeldial.com/en/subscriptions/codex?currency=USD&period=month&provider=OpenAI&view=catalog) from December 2026, which includes measured and extrapolated values. These are unofficial estimates. The projection uses the model recorded for this chat, even if earlier turns used other models. Changes in rates, limits or speed can affect results. Compare stays unavailable when local evidence or a comparable plan or model is missing.
-
-## Ask about this chat
-
-Click **Explain usage ↗** at the bottom of the panel to send one question directly to the active Codex chat. Codex is asked to explain the biggest contributor in two plain sentences and suggest one way to save tokens. This uses a normal chat turn.
-
-The question includes cumulative token counts and, when available, the largest identified activity category by input. It excludes file names, commands, results and conversation text. The Mac app needs Accessibility permission, one Codex window and an empty, idle editor. If you pinned another chat, open it in Codex first. Check the draft if delivery can’t be confirmed. The app never automatically resends.
-
-The optional plugin shows the same button when the host supports chat messages. The standalone browser preview only displays usage.
-
-## How the numbers work
-
-**Estimated credits** measures this chat’s [Codex usage](https://learn.chatgpt.com/docs/pricing#token-rates) in credits. Purchase prices vary by plan. The three rows show how new context, reused context and model replies contribute to that total.
-
-**API equivalent** estimates what the same tokens would cost at [standard API prices](https://developers.openai.com/api/docs/pricing) in USD. The comparison adds no charge. For example, a single GPT-6.3 Astra request with 20,000 fresh input tokens, 100,000 cache hits and 1,000 output tokens comes to 6 credits or about $0.24 via the API.
-
-Each request uses its own model rates. Above 272,000 input tokens including cache hits, long rates apply to the whole request. Reported [cache writes](https://developers.openai.com/api/docs/guides/prompt-caching) use the default 30-minute rate. Tool fees and speed premiums are excluded. Missing prices or incomplete records leave the dollar estimate unavailable. The app uses local rates from December 19, 2026 and makes no API call for this calculation.
-
-**Chat total** adds cumulative input and model output. Context compaction can shrink the latest request while the chat total stays intact. Cached tokens are part of input and count once.
-
-**Weekly share** estimates how much of your weekly allowance this chat used. The app compares local usage records from the same account and quota period, weighting activity by model and token type. For example, if recorded usage increases by 6 percentage points and this chat accounts for half the weighted activity, its estimated share is 3%. Missing activity on other devices can affect the estimate. The percentage stays unavailable until there is enough evidence.
-
-| Advanced tab | What to look for |
-| --- | --- |
-| [Input](docs/mac-girdi.png) | See cached and uncached tokens. Expand an activity or [turn](docs/mac-turlar.png) to inspect the full requests that followed it, including prior context. |
-| [Files](docs/mac-files.png) | Check read counts and estimated tokens for recorded file text. Shared reads appear in each file’s count and contribute tokens only once under Outputs. |
-| [Commands](docs/mac-commands.png) | Review estimated tokens in commands, grouped by program. Arguments stay hidden. |
-| [Outputs](docs/mac-outputs.png) | Match results to commands by run number. Results already include file text. |
-
-File, command and result estimates describe recorded text. A model request can include that text many times. Adding these views together would double-count some content.
+All screenshots use sample data. Codex Usage is an independent project unaffiliated with OpenAI.
 
 ## Install
 
-The Mac app and plugin work independently. Download the source or clone the repository, then open a terminal in the folder containing `package.json`.
+The **Mac app (0.21.0)** and **Codex plugin (0.7.0)** work independently. Choose the Mac app for the floating counter and detailed activity views, or the [plugin](docs/plugin-credits.png) for a summary inside Codex.
+
+[Download the source](https://github.com/bthnmrgz/codex-usage/archive/refs/heads/main.zip) or clone the repository. Run the commands below from the folder containing `package.json`.
 
 ### Mac app
 
@@ -85,7 +54,67 @@ codex plugin marketplace add "$PWD"
 codex plugin add codex-usage@codex-usage-local
 ```
 
-Reopen Codex to refresh loaded tools. Where supported, open **Codex Usage** in the side panel or open [Usage.codexusage](Usage.codexusage). The plugin shows token totals, estimated credits, weekly share and plan comparisons. The floating counter and detailed activity views are in the Mac app.
+Reopen Codex to refresh loaded tools. Where supported, open **Codex Usage** in the side panel or open [Usage.codexusage](Usage.codexusage). The [plugin panel](docs/plugin-credits.png) shows input and output tokens, credits, the API equivalent and weekly plan comparisons.
+
+## Use the counter
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/mac-counter-dark.png">
+  <img src="docs/dugme.png" width="128" alt="The counter shows the chat’s token total and estimated share of the weekly allowance.">
+</picture>
+
+- Click the counter or press **⌥⌘P** with Codex in front. Hover over it for exact counts and the weekly reset time.
+- In **Credits**, click [**Standard rates**](docs/mac-rates.png) beside the model name to see token counts and rates. Open **Advanced** for input, files, commands and outputs.
+- Click the chat title to track a specific chat. Choose **Follow the active chat** to resume automatic tracking. Restarting also restores automatic tracking.
+- Switch visible tabs with **←** and **→**. Press **Esc** to return from Advanced or the chat picker. On the main panel, press **Esc** or click outside to close it.
+- Right-click the counter for positioning, appearance and startup options. Native settings are in Turkish. Usage views are in English.
+
+## How the numbers work
+
+| Reading | What it tells you |
+| --- | --- |
+| **Chat total** | Input plus output since the start of the chat. Cached tokens count once. Summarizing older messages can shrink the next request while the chat total keeps growing. |
+| **Estimated credits** | [Codex credits](https://learn.chatgpt.com/docs/pricing#token-rates) measure usage. The three rows split the estimate between new input, cached input and replies. The price of purchased credits depends on your plan. |
+| **API equivalent** | What those same tokens would cost at [standard API prices](https://developers.openai.com/api/docs/pricing) in USD. It is a comparison, separate from your subscription bill. |
+| **Weekly share** | The selected chat’s estimated share of your weekly allowance during the current quota period. |
+
+<details>
+<summary>How the API estimate is calculated</summary>
+
+The [sample breakdown](docs/mac-rates.png) contains 21,050 new input tokens, 79,990 cached input tokens and 123 output tokens. Together they add up to 101,163 tokens. Cached input costs less than new input, so a token count alone cannot tell you the price.
+
+Each request uses its own model rates. Above 272,000 input tokens including cache hits, long rates apply to the whole request. Reported [cache writes](https://developers.openai.com/api/docs/guides/prompt-caching) use the default 30-minute rate. Tool fees and speed premiums are excluded. Missing prices or incomplete records leave the dollar estimate unavailable. The app uses local rates from December 19, 2026 and makes no API call for this calculation.
+
+</details>
+
+### Compare plans
+
+Open **Compare** beside **Credits** on the Mac, or below the weekly estimate in the plugin. The checkmark identifies your plan on the Mac. In the example above, the chat would exceed the Plus weekly allowance by **47.65%**.
+
+The app measures the change in reported weekly usage, then estimates this chat’s share using local activity from the same account, weighted by model and token type. If usage rises by six percentage points and the chat accounts for half the activity, its estimated share is **3%**. Missing records from other devices can affect this estimate.
+
+Compare uses the chat’s recorded model and relative plan capacities from [ModelDial](https://modeldial.com/en/subscriptions/codex?currency=USD&period=month&provider=OpenAI&view=catalog) (December 2026). These are unofficial estimates. A plan with twice the capacity would show half the share. When data is missing or the model or plan is unsupported, the panel leaves the comparison unavailable.
+
+## Advanced
+
+Open **Advanced** for a closer look at a chat. Select a view below to see its screenshot.
+
+| View | What to look for |
+| --- | --- |
+| [Input](docs/mac-haftalik.png) | Expand an [action](docs/mac-girdi.png) or [turn](docs/mac-turlar.png) to inspect the input sent on each request, including prior context. |
+| [Files](docs/mac-files.png) | See how often each file was read and the estimated tokens in the recorded text. [Dark mode](docs/mac-files-dark.png) |
+| [Commands](docs/mac-commands.png) | Check how many tokens the commands themselves used. Arguments stay hidden. |
+| [Outputs](docs/mac-outputs.png) | Match run numbers to see how much text a command returned. A shared result counts once here. |
+
+For example, command **#5** (`cat`) uses 10 tokens for the command and returns about 1,170 tokens. Those results already include the file contents. Adding file and output totals would count the same text twice.
+
+## Ask about this chat
+
+Click **Explain usage ↗** at the bottom of the panel to send one question directly to the active Codex chat. Codex is asked to explain the biggest contributor in two plain sentences and suggest one way to save tokens. This uses a normal chat turn.
+
+The question includes cumulative token counts and, when available, the largest identified activity category by input. It excludes file names, commands, results and conversation text. The Mac app needs Accessibility permission, one Codex window and an empty, idle editor. If you pinned another chat, open it in Codex first. Check the draft if delivery can’t be confirmed. The app never automatically resends.
+
+The optional plugin shows the same button when the host supports chat messages. The standalone browser preview only displays usage.
 
 ## Local data
 
@@ -96,4 +125,6 @@ Reopen Codex to refresh loaded tools. Where supported, open **Codex Usage** in t
 
 ## Development
 
-After installing dependencies, run `npm run build` to rebuild the plugin and `npm test` for the automated checks. See [additional tests](README.tr.md#testler) and [dependency notices](plugins/codex-usage/dist/THIRD-PARTY-NOTICES.txt).
+After installing dependencies, run `npm run build` to rebuild the plugin and `npm test` for the automated checks. Use `npm run test:codex` for an isolated plugin install and `npm run test:ui` for the browser panel. On macOS, `npm run test:mac` and `npm run test:auto-start` cover the native panel and startup behavior.
+
+[Dependency notices](plugins/codex-usage/dist/THIRD-PARTY-NOTICES.txt)

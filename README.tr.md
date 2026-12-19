@@ -1,68 +1,35 @@
 # Codex Usage
 
-Açık Codex sohbetinin toplam token sayısını, tahmini kredi tüketimini ve haftalık kotadan ne kadar pay aldığını gösterir.
+Açık Codex sohbetinin kaç token kullandığını, aynı işin API üzerinden kaç dolara mal olacağını ve sohbetin haftalık kotandan ne kadar pay aldığını gör.
 
-Mac uygulaması sayacı **Paylaş** düğmesinin yanına yerleştirir. Sohbet değiştirdiğinde sayaç kendiliğinden güncellenir. Panel **Credits** sekmesiyle açılır. Yanındaki **Compare** sekmesinde planları karşılaştırabilirsin. İsteğe bağlı Codex eklentisi aynı sohbetin özetini gösterir.
+[Kurulum](#kurulum) · [Kullanım](#kullanım) · [Sayılar](#sayılar-ne-anlama-geliyor) · [Planlar](#planları-karşılaştır) · [Advanced](#advanced) · [Veriler](#veriler) · [English](README.md)
 
-[Kurulum](#kurulum) · [Planları karşılaştır](#planları-karşılaştır) · [Veriler](#veriler) · [English](README.md)
+Mac uygulaması açık sohbeti otomatik takip eder. **Paylaş** düğmesinin yanındaki sayaca tıkla. **Credits** sekmesinde kredi ve dolar tahminini, **Compare** sekmesinde aynı işin farklı planlardaki karşılığını görebilirsin.
 
 <p>
-  <img src="docs/mac-credits.png" width="365" alt="Yeni içerik, yeniden kullanılan içerik ve model yanıtları için tahmini kredi tüketimi">
-  <img src="docs/mac-compare.png" width="365" alt="Aynı örnek sohbetin Plus, Pro 100, Pro 200 ve Pro 500 haftalık kotalarındaki payları">
+  <img src="docs/mac-credits.png" width="365" alt="Örnek sohbette 101.163 token, tahmini 5,13 kredi ve yaklaşık 0,21 dolar API karşılığı.">
+  <img src="docs/mac-compare.png" width="365" alt="Aynı sohbetin haftalık kota payı Plus’ta yaklaşık %147,65, Pro 500’de %5,68.">
 </p>
 
-Görsellerde örnek veriler kullanıldı. Codex Usage, OpenAI’dan bağımsız bir projedir.
+Örnekteki sohbetin tahmini tüketimi **5,13 kredi**. Aynı tokenları standart API tarifesiyle kullansaydın yaklaşık **0,21 dolar** öderdin. Uygulama bu karşılaştırmayı bilgisayarında yapar. API anahtarı gerekmez ve hesaplama ek ücret oluşturmaz.
 
-## Kullanım
+<details>
+<summary>Koyu temada ikinci bir örnek göster</summary>
 
-- Sayaca tıkla veya Codex öndeyken **⌥⌘P** tuşlarına bas. Tam sayıları ve kotanın yenilenme zamanını görmek için imleci sayacın üzerine getir.
-- **Credits** sekmesinde token sayılarını ve tarifeyi görmek için model adının yanındaki **Standard rates** yazısına tıkla. Girdi, dosya, komut ve çıktı ayrıntıları için **Advanced** düğmesini kullan.
-- Tek bir sohbeti izlemek için sohbet başlığına tıkla. **Follow the active chat** seçeneği otomatik takibi yeniden başlatır. Uygulama yeniden açıldığında otomatik takip etkinleşir.
-- **←** ve **→** tuşlarıyla görünen sekmeler arasında geçiş yap. **Esc** ile Advanced ekranından veya sohbet listesinden geri dön. Ana panelde **Esc** tuşuna basmak veya dışarı tıklamak paneli kapatır.
-- Konum, tema ve otomatik açılış için sayaca sağ tıkla. Kullanım ekranları İngilizce, ayarlar Türkçe.
+<p>
+  <img src="docs/mac-credits-dark.png" width="365" alt="Koyu temada daha kısa bir sohbetin 0,0072 dolarlık API tahmini.">
+  <img src="docs/mac-compare-dark.png" width="365" alt="Koyu temada aynı kısa sohbetin dört plandaki tahmini haftalık payı.">
+</p>
 
-## Planları karşılaştır
+</details>
 
-Mac’te **Credits** sekmesinin yanındaki, eklentide haftalık payın altındaki **Compare** seçeneğini aç. Aynı sohbetin bu hafta Plus, Pro 100, Pro 200 ve Pro 500 kotalarının yüzde kaçını kullanacağını görürsün. Mevcut planın işaretlidir. Mac’te tahmini kredi tutarı üstte görünmeye devam eder. **%125** görüyorsan bu iş haftalık kotayı dörtte bir oranında aşardı. Compare sohbete mesaj göndermez.
-
-Hesap bu sohbetin mevcut kota dönemindeki tahmini payından başlar. Örneğin sohbet planında %6 kullanmışsa, aynı modelde iki kat kapasite sunan bir planda yaklaşık %3 kullanırdı.
-
-[OpenAI’ın plan tablosunda](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers) kesin haftalık oranlar bulunmuyor. Karşılaştırma için [ModelDial’ın Aralık 2026 verilerini](https://modeldial.com/en/subscriptions/codex?currency=USD&period=month&provider=OpenAI&view=catalog) uygulamaya ekledik. Bunlar bağımsız ölçüm ve tahminlerdir. Hesap, önceki mesajlarda farklı modeller kullanılmış olsa bile sohbetin kayıtlı modelini esas alır. Hız ve kota değişiklikleri sonucu etkileyebilir. Yeterli kayıt yoksa veya model ya da plan desteklenmiyorsa karşılaştırma gösterilmez.
-
-## Codex’e sor
-
-Panelin altındaki **Explain usage ↗** düğmesi açık sohbete tek bir soru gönderir. Codex’ten en çok tokenı neyin tükettiğini iki kısa cümleyle açıklamasını ve bir tasarruf önerisi vermesini ister. Bu işlem normal bir sohbet mesajı gibi token kullanır.
-
-Soruda toplam token sayıları ve varsa en yüksek girdi payına sahip işlem türü yer alır. Dosya adları, komutlar, çıktılar veya sohbet metinleri eklenmez.
-
-Mac’te mesaj göndermek için **Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik** altında **Codex Usage** izni gerekir. Tek Codex penceresi açık olmalı, yazı alanı boş olmalı ve önceki yanıt bitmiş olmalı. Sayacı farklı bir sohbete sabitlediysen önce o sohbeti Codex’te aç. Gönderim doğrulanamazsa taslağı kontrol et. Uygulama kendiliğinden yeniden göndermez.
-
-Eklentide düğme yalnızca sohbet mesajı göndermeyi destekleyen sürümlerde görünür. Tarayıcı önizlemesinde yalnızca kullanım bilgileri gösterilir.
-
-## Sayılar ne anlama geliyor?
-
-**Estimated credits** sohbetin tahmini [Codex kredi](https://learn.chatgpt.com/docs/pricing#token-rates) tüketimidir. Kredi, Codex’in kullanım birimidir. Satın alma fiyatı plana göre değişebilir. Üç satır yeni içeriğin, önbellekten gelen içeriğin ve model yanıtlarının kredi paylarını gösterir.
-
-**API equivalent** aynı tokenların [standart API fiyatlarıyla](https://developers.openai.com/api/docs/pricing) tahmini dolar karşılığıdır. Bu karşılaştırma ek ücret oluşturmaz. Örneğin GPT-6.3 Astra’da 20.000 yeni girdi, 100.000 önbellek ve 1.000 çıktı tokenı tek istekte 6 kredi ve yaklaşık 0,24 dolar eder.
-
-Hesap her isteğin modelini ve uzunluğunu ayrı değerlendirir. 272.000 girdi tokenı aşılırsa o isteğin tamamı uzun tarifeye girer. Kayıtlarda görülen [önbellek yazımlarında](https://developers.openai.com/api/docs/guides/prompt-caching) varsayılan 30 dakika esas alınır. Araç ücretleri ve hız farkları hariçtir. Kayıt veya fiyat eksikse dolar tahmini boş kalır. 19 Aralık 2026 tarifeleri uygulamada saklanır. Hesap için API çağrısı yapılmaz.
-
-**Chat total** sohbetin başından beri biriken girdi ve model çıktısının toplamıdır. Codex eski mesajları özetlediğinde son isteğin boyutu küçülebilir. Sohbet toplamı korunur. Önbellekten gelen tokenlar girdiye zaten dahildir.
-
-**Weekly share** bu sohbetin haftalık kotandan aldığı tahmini paydır. Uygulama aynı hesapta ve aynı kota döneminde kaydedilen kullanımı model ve token türüne göre karşılaştırır. Örneğin toplam kullanım 6 puan artmışsa ve bu sohbet hesaplanan tüketimin yarısını oluşturuyorsa yaklaşık **%3** görürsün. Başka cihazlardaki eksik kayıtlar tahmini etkileyebilir. Yeterli veri yoksa yüzde gösterilmez.
-
-| Advanced sekmeleri | Ne gösteriyor? |
-| --- | --- |
-| [Input](docs/mac-girdi.png) | Girdi toplamı ve önbellek dağılımı. İşlemi veya [sohbet turunu](docs/mac-turlar.png) açınca geçmiş dahil o adımda modele iletilen girdiyi görürsün. |
-| [Files](docs/mac-files.png) | Her dosyanın kaç kere okunduğu ve kaydedilen metnin tahmini token sayısı. Birden fazla dosyanın ortak çıktısı **Shared** olarak işaretlenir. |
-| [Commands](docs/mac-commands.png) | Çalıştırılan komutların tahmini token sayısı. Komut parametreleri gizlenir. |
-| [Outputs](docs/mac-outputs.png) | Komut sonuçlarının tahmini token sayısı. Çalıştırma numarasıyla komutu ve sonucunu eşleştirebilirsin. |
-
-Dosya metinleri komut sonuçlarına dahildir. Aynı sonuç sonraki isteklerde tekrar modele gidebilir. Bu yüzden sekmelerdeki sayıları toplamak sohbet toplamını vermez.
+Tüm ekran görüntülerinde örnek veriler kullanıldı. Codex Usage, OpenAI’dan bağımsız bir projedir.
 
 ## Kurulum
 
-Kaynak kodu indir ve terminalde `package.json` dosyasının bulunduğu klasörü aç. Mac uygulaması ve eklenti birbirinden bağımsız çalışır.
+**Mac uygulaması (0.21.0)** ve **Codex eklentisi (0.7.0)** birbirinden bağımsız çalışır. Yüzen sayaç ve ayrıntılı döküm için Mac uygulamasını, Codex içinde kısa bir özet için [eklentiyi](docs/plugin-credits.png) seçebilirsin.
+
+[Kaynak kodu indir](https://github.com/bthnmrgz/codex-usage/archive/refs/heads/main.zip) veya depoyu klonla. Aşağıdaki komutları terminalde `package.json` dosyasının bulunduğu klasörde çalıştır.
 
 ### Mac uygulaması
 
@@ -87,7 +54,69 @@ codex plugin marketplace add "$PWD"
 codex plugin add codex-usage@codex-usage-local
 ```
 
-Codex’i yeniden aç. Desteklenen sürümlerde yan panelden **Codex Usage** seçeneğini veya [Usage.codexusage](Usage.codexusage) dosyasını açabilirsin. Eklenti token, kredi ve kota özetini gösterir. **Compare** ile planları karşılaştırabilirsin. Yüzen sayaç ve ayrıntılı işlem dökümü Mac uygulamasındadır.
+Codex’i yeniden aç. Desteklenen sürümlerde yan panelden **Codex Usage** seçeneğini veya [Usage.codexusage](Usage.codexusage) dosyasını açabilirsin. [Eklenti panelinde](docs/plugin-credits.png) girdi ve çıktı tokenlarını, krediyi, API karşılığını ve planlara göre haftalık payı görebilirsin.
+
+## Kullanım
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/mac-counter-dark.png">
+  <img src="docs/dugme.png" width="128" alt="Sayaç, sohbetin toplam token sayısını ve haftalık kotadaki tahmini payını gösterir.">
+</picture>
+
+- Sayaca tıkla veya Codex öndeyken **⌥⌘P** tuşlarına bas. Tam sayıları ve kotanın yenilenme zamanını görmek için imleci sayacın üzerine getir.
+- **Credits** sekmesinde token sayılarını ve tarifeyi görmek için model adının yanındaki [**Standard rates**](docs/mac-rates.png) yazısına tıkla. Girdi, dosya, komut ve çıktı ayrıntıları için **Advanced** düğmesini kullan.
+- Tek bir sohbeti izlemek için sohbet başlığına tıkla. **Follow the active chat** seçeneği otomatik takibi yeniden başlatır. Uygulama yeniden açıldığında otomatik takip etkinleşir.
+- **←** ve **→** tuşlarıyla görünen sekmeler arasında geçiş yap. **Esc** ile Advanced ekranından veya sohbet listesinden geri dön. Ana panelde **Esc** tuşuna basmak veya dışarı tıklamak paneli kapatır.
+- Konum, tema ve otomatik açılış için sayaca sağ tıkla. Kullanım ekranları İngilizce, ayarlar Türkçe.
+
+## Sayılar ne anlama geliyor?
+
+| Gösterge | Anlamı |
+| --- | --- |
+| **Chat total** | Sohbetin başından beri biriken girdi ve model çıktısının toplamı. Önbellekteki tokenlar bir kez sayılır. Codex eski mesajları özetlese de sohbet toplamı korunur. |
+| **Estimated credits** | [Codex kredisi](https://learn.chatgpt.com/docs/pricing#token-rates) bir kullanım birimidir. Üç satır yeni girdinin, önbellekten gelen içeriğin ve model yanıtlarının tahmini kredi paylarını gösterir. Kredi satın alma fiyatı plana göre değişebilir. |
+| **API equivalent** | Aynı tokenların [standart API fiyatlarıyla](https://developers.openai.com/api/docs/pricing) tahmini dolar karşılığıdır. Abonelik faturandan ayrı bir karşılaştırmadır. |
+| **Weekly share** | Seçili sohbetin bu hafta kotandan aldığı tahmini paydır. |
+
+<details>
+<summary>API tutarı nasıl hesaplanıyor?</summary>
+
+[Örnekteki dökümde](docs/mac-rates.png) 21.050 yeni girdi, 79.990 önbellekten gelen girdi ve 123 çıktı tokenı var. Toplam 101.163 token ediyor. Önbellekten gelen girdi daha ucuzdur. Bu yüzden aynı toplam token sayısı farklı tutarlara karşılık gelebilir.
+
+Hesap her isteğin modelini ve uzunluğunu ayrı değerlendirir. 272.000 girdi tokenı aşılırsa o isteğin tamamı uzun tarifeye girer. Kayıtlarda görülen [önbellek yazımlarında](https://developers.openai.com/api/docs/guides/prompt-caching) varsayılan 30 dakika esas alınır. Araç ücretleri ve hız farkları hariçtir. Kayıt veya fiyat eksikse dolar tahmini boş kalır. 19 Aralık 2026 tarifeleri uygulamada saklanır. Hesap için API çağrısı yapılmaz.
+
+</details>
+
+### Planları karşılaştır
+
+Mac’te **Credits** sekmesinin yanındaki, eklentide haftalık payın altındaki **Compare** seçeneğini aç. Mac’te kullandığın planın yanında onay işareti görünür. Yukarıdaki örnekte sohbet, Plus planının haftalık kotasını **%47,65** aşardı.
+
+Uygulama aynı hesapta kaydedilen haftalık kullanım artışını izler. Her sohbetin payını hesaplarken modeli ve token türünü dikkate alır. Örneğin kullanım altı puan artmışsa ve bu sohbet hesaplanan tüketimin yarısını oluşturuyorsa yaklaşık **%3** görürsün. Başka cihazlardaki eksik kayıtlar tahmini etkileyebilir.
+
+Karşılaştırma, sohbetin kayıtlı modelini ve [ModelDial’ın Aralık 2026 verilerini](https://modeldial.com/en/subscriptions/codex?currency=USD&period=month&provider=OpenAI&view=catalog) kullanır. Bunlar resmî olmayan tahminlerdir. Aynı sohbetin kota payı, kapasitesi iki kat olan bir planda örneğin %6’dan %3’e düşer. Yeterli kayıt yoksa veya model ya da plan desteklenmiyorsa karşılaştırma gösterilmez.
+
+## Advanced
+
+Ayrıntılı döküm için **Advanced** düğmesine bas. Aşağıdaki bağlantılardan her sekmenin ekran görüntüsünü açabilirsin.
+
+| Sekme | Ne gösteriyor? |
+| --- | --- |
+| [Input](docs/mac-haftalik.png) | [İşlemi](docs/mac-girdi.png) veya [sohbet turunu](docs/mac-turlar.png) açınca geçmiş dahil o adımda modele gönderilen girdiyi görürsün. |
+| [Files](docs/mac-files.png) | Her dosyanın kaç kere okunduğunu ve kaydedilen metnin yaklaşık kaç token tuttuğunu gösterir. [Koyu tema](docs/mac-files-dark.png) |
+| [Commands](docs/mac-commands.png) | Komutların kendisinin kaç token tuttuğunu gösterir. Komut parametreleri gizlenir. |
+| [Outputs](docs/mac-outputs.png) | Çalıştırma numarasıyla komut ve sonucu eşleştirebilirsin. Birden çok dosyanın ortak çıktısı burada bir kez sayılır. |
+
+Örnekte **#5** numaralı `cat` komutunun kendisi 10 token, döndürdüğü metin yaklaşık 1.170 token tutuyor. Çıktının içinde dosya içerikleri de var. Dosya ve çıktı sayılarını birbirine eklersen aynı metni iki kez sayarsın.
+
+## Codex’e sor
+
+Panelin altındaki **Explain usage ↗** düğmesi açık sohbete tek bir soru gönderir. Codex’ten en çok tokenı neyin tükettiğini iki kısa cümleyle açıklamasını ve bir tasarruf önerisi vermesini ister. Bu işlem normal bir sohbet mesajı gibi token kullanır.
+
+Soruda toplam token sayıları ve varsa en yüksek girdi payına sahip işlem türü yer alır. Dosya adları, komutlar, çıktılar veya sohbet metinleri eklenmez.
+
+Mac’te mesaj göndermek için **Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik** altında **Codex Usage** izni gerekir. Tek Codex penceresi açık olmalı, yazı alanı boş olmalı ve önceki yanıt bitmiş olmalı. Sayacı farklı bir sohbete sabitlediysen önce o sohbeti Codex’te aç. Gönderim doğrulanamazsa taslağı kontrol et. Uygulama kendiliğinden yeniden göndermez.
+
+Eklentide düğme yalnızca sohbet mesajı göndermeyi destekleyen sürümlerde görünür. Tarayıcı önizlemesinde yalnızca kullanım bilgileri gösterilir.
 
 ## Veriler
 
