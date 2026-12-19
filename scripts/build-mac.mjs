@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import {execFileSync} from 'node:child_process';
-import {mkdirSync,copyFileSync,mkdtempSync,writeFileSync,readFileSync,existsSync,renameSync,rmSync,appendFileSync} from 'node:fs';
-import {bundleID,localIdentity,signRelease,signWatcher,verifyUpgrade} from './mac-signing.mjs';
+import {mkdirSync,mkdtempSync,writeFileSync,readFileSync,existsSync,renameSync,rmSync,appendFileSync,lstatSync} from 'node:fs';
+import {bundleID as developerID,localBundleID,localIdentity,signLocal,verifyLocal,checkLocalReader,signRelease,signWatcher,verifyUpgrade} from './mac-signing.mjs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
@@ -11,10 +11,13 @@ const here=fileURLToPath(new URL('../',import.meta.url));
 process.chdir(here);
 const {version}=JSON.parse(readFileSync('package.json','utf8'));
 const test=process.argv.includes('--test');
+const local=process.argv.includes('--local');
+if (local && (test || process.argv.includes('--previous'))) throw new Error('Choose one build mode.');
+const bundleID=local?localBundleID:developerID;
 const out=process.argv.indexOf('--out');
 const directory=out<0?resolve('macos/build'):resolve(process.argv[out+1]);
 const title=test?'UsageTest':'Codex Usage';
-const identity=test?null:localIdentity();
+const identity=test || local?null:localIdentity();
 const current=join(directory,title+'.app');
 const previous=process.argv.indexOf('--previous');
 mkdirSync(directory,{recursive:true});
@@ -36,6 +39,7 @@ const run=(cmd,args)=>execFileSync(cmd,args,{stdio:'inherit'});
 const inputs=['App','AutoStart','MenuShortcut','Content','UsageOverview','ComparePlans','InputDetails','SourceDetails','Library','Launcher','UsageChat','Theme','ShareAnchor',...(test?['Smoke']:[])].map(name=>'macos/'+name+'.swift');
 const swift=['swiftc','-swift-version','5','-target',(process.arch==='arm64'?'arm64':'x86_64')+'-apple-macosx14.0',
     '-module-cache-path',join(cache,'SwiftCache')];
+if (local) swift.push('-D','LOCAL_INSTALL');
 run('xcrun',[...swift,...(test?['-D','TOOLBOX_TEST']:['-O']),'-o',binary,...inputs]);
 await build({absWorkingDir:here,entryPoints:['macos/library.mjs'],outdir:resources,splitting:true,outExtension:{'.js':'.mjs'},
   bundle:true,minify:true,legalComments:'inline',platform:'node',target:'node22.13',format:'esm',
@@ -43,12 +47,16 @@ await build({absWorkingDir:here,entryPoints:['macos/library.mjs'],outdir:resourc
 writeFileSync(join(resources,'THIRD-PARTY-NOTICES.txt'),
   readFileSync('plugins/codex-usage/dist/THIRD-PARTY-NOTICES.txt','utf8')+
   '\n\ngpt-tokenizer · o200k_base\n'+readFileSync('node_modules/gpt-tokenizer/LICENSE','utf8'));
-const iconDir=join(cache,'Toolbox.iconset');
-mkdirSync(iconDir,{recursive:true});
-for(const name of ['icon_256x256.png','icon_128x128@2x.png']) {
-  copyFileSync('plugins/codex-usage/assets/toolbox.png',join(iconDir,name));
+// ICNS accepts the original 256px PNG for both 128pt @2x and 256pt @1x.
+// Packing those two entries directly also works inside a non-GUI build agent.
+function iconChunk(type,bytes) {
+  const header=Buffer.alloc(8);
+  header.write(type);
+  header.writeUInt32BE(bytes.length+8,4);
+  return Buffer.concat([header,bytes]);
 }
-run('/usr/bin/iconutil',['-c','icns',iconDir,'-o',join(resources,'Toolbox.icns')]);
+const png=readFileSync('plugins/codex-usage/assets/toolbox.png');
+writeFileSync(join(resources,'Toolbox.icns'),iconChunk('icns',Buffer.concat([iconChunk('ic13',png),iconChunk('ic08',png)])));
 const plist=join(dest,'Info.plist');
 const metadata={
   CFBundleIdentifier:bundleID+(test?'.smoke':''),
@@ -69,16 +77,22 @@ if (test) {
   mkdirSync(agentDir,{recursive:true});
   mkdirSync(join(dest,'Helpers'),{recursive:true});
   run('xcrun',[...swift,'-O','-parse-as-library','-o',helper,'macos/AutoStart.swift','macos/Watcher.swift']);
-  signWatcher(helper,identity);
+  if (local) signLocal(helper,bundleID+'.watcher');
+  else signWatcher(helper,identity);
   writeFileSync(agent,JSON.stringify({
     Label:bundleID+'.watcher',BundleProgram:'Contents/Helpers/UsageWatcher',
     KeepAlive:true,ThrottleInterval:10,LimitLoadToSessionType:'Aqua',ProcessType:'Background'
   }));
   run('/usr/bin/plutil',['-convert','xml1',agent]);
-  signRelease(app,identity);
+  if (local) {
+    signLocal(app,bundleID);
+    verifyLocal(app);
+    checkLocalReader(app);
+  } else signRelease(app,identity);
   if (previous>=0) verifyUpgrade(resolve(process.argv[previous+1]),app);
-  if (existsSync(current)) {
-    verifyUpgrade(current,app);
+  if (lstatSync(current,{throwIfNoEntry:false})) {
+    if (local) verifyLocal(current);
+    else verifyUpgrade(current,app);
     renameSync(current,backup);
   }
   try { renameSync(app,current); }

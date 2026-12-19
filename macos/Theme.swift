@@ -54,15 +54,49 @@ struct CodexColors {
     }
 }
 
+// Explicit keys also work with the macOS 14 Command Line Tools SDK.
 extension EnvironmentValues {
-    @Entry var codexPaper: Color = Color(nsColor:.windowBackgroundColor)
-    @Entry var codexInk: Color = .primary
-    @Entry var codexMuted: Color = .secondary
-    @Entry var codexHover: Color = .primary.opacity(0.075)
-    @Entry var codexAccent: Color = .accentColor
-    @Entry var codexRule: Color = .primary.opacity(0.09)
-    @Entry var codexFamily: String? = nil
-    @Entry var codexScale: CGFloat = 1
+    private enum PaperKey: EnvironmentKey { static let defaultValue: Color = Color(nsColor:.windowBackgroundColor) }
+    private enum InkKey: EnvironmentKey { static let defaultValue: Color = .primary }
+    private enum MutedKey: EnvironmentKey { static let defaultValue: Color = .secondary }
+    private enum HoverKey: EnvironmentKey { static let defaultValue: Color = .primary.opacity(0.075) }
+    private enum AccentKey: EnvironmentKey { static let defaultValue: Color = .accentColor }
+    private enum RuleKey: EnvironmentKey { static let defaultValue: Color = .primary.opacity(0.09) }
+    private enum FamilyKey: EnvironmentKey { static let defaultValue: String? = nil }
+    private enum ScaleKey: EnvironmentKey { static let defaultValue: CGFloat = 1 }
+
+    var codexPaper: Color {
+        get { self[PaperKey.self] }
+        set { self[PaperKey.self] = newValue }
+    }
+    var codexInk: Color {
+        get { self[InkKey.self] }
+        set { self[InkKey.self] = newValue }
+    }
+    var codexMuted: Color {
+        get { self[MutedKey.self] }
+        set { self[MutedKey.self] = newValue }
+    }
+    var codexHover: Color {
+        get { self[HoverKey.self] }
+        set { self[HoverKey.self] = newValue }
+    }
+    var codexAccent: Color {
+        get { self[AccentKey.self] }
+        set { self[AccentKey.self] = newValue }
+    }
+    var codexRule: Color {
+        get { self[RuleKey.self] }
+        set { self[RuleKey.self] = newValue }
+    }
+    var codexFamily: String? {
+        get { self[FamilyKey.self] }
+        set { self[FamilyKey.self] = newValue }
+    }
+    var codexScale: CGFloat {
+        get { self[ScaleKey.self] }
+        set { self[ScaleKey.self] = newValue }
+    }
 }
 
 private struct CodexFont: ViewModifier {

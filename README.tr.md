@@ -6,6 +6,12 @@ Açık Codex sohbetinin kaç token kullandığını, aynı işin API üzerinden 
 
 Mac uygulaması açık sohbeti otomatik takip eder. **Paylaş** düğmesinin yanındaki sayaca tıkla. **Credits** sekmesinde kredi ve dolar tahminini, **Compare** sekmesinde aynı işin farklı planlardaki karşılığını görebilirsin.
 
+**Mac sayacını kurmak için agent’ına şu mesajı gönder**
+
+```text
+https://github.com/bthnmrgz/codex-usage adresindeki yüzen Codex Usage sayacını bu Mac’e kur. AGENTS.md dosyasını takip et, uygulamayı aç ve çalıştığını doğrula.
+```
+
 <p>
   <img src="docs/mac-credits.png" width="365" alt="Örnek sohbette 101.163 token, tahmini 5,13 kredi ve yaklaşık 0,21 dolar API karşılığı.">
   <img src="docs/mac-compare.png" width="365" alt="Aynı sohbetin haftalık kota payı Plus’ta yaklaşık %147,65, Pro 500’de %5,68.">
@@ -27,19 +33,21 @@ Tüm ekran görüntülerinde örnek veriler kullanıldı. Codex Usage, OpenAI’
 
 ## Kurulum
 
-**Mac uygulaması (0.21.0)** ve **Codex eklentisi (0.7.0)** birbirinden bağımsız çalışır. Yüzen sayaç ve ayrıntılı döküm için Mac uygulamasını, Codex içinde kısa bir özet için [eklentiyi](docs/plugin-credits.png) seçebilirsin.
+**Mac uygulaması (0.21.1)** ve **Codex eklentisi (0.7.0)** birbirinden bağımsız çalışır. Yüzen sayaç ve ayrıntılı döküm için Mac uygulamasını, Codex içinde kısa bir özet için [eklentiyi](docs/plugin-credits.png) seçebilirsin.
 
 [Kaynak kodu indir](https://github.com/bthnmrgz/codex-usage/archive/refs/heads/main.zip) veya depoyu klonla. Aşağıdaki komutları terminalde `package.json` dosyasının bulunduğu klasörde çalıştır.
 
 ### Mac uygulaması
 
-macOS 14 veya üzeri, Codex masaüstü uygulaması, Node.js 22.13 veya üzeri, güncel bir Xcode araç seti ve Anahtar Zinciri’nde Apple Development imzası gerekir. Derlemeden sonra Node kurulu kalmalı.
+macOS 14 veya üzeri, Codex masaüstü uygulaması, npm ile birlikte Node.js 22.13 veya üzeri ve macOS 14 ya da daha yeni bir SDK içeren Apple Command Line Tools gerekir. Node kurulu kalmalı. Yerel kurulum için Apple geliştirici hesabı veya sertifika gerekmez.
 
 ```sh
-npm ci --ignore-scripts
-npm run build:mac
-open "macos/build/Codex Usage.app"
+npm run install:mac
 ```
+
+[Kurulum betiği](AGENTS.md) temiz bir kopyada gerekli paketleri yükler, uygulamayı Mac’inde derler, uygulamayı ve veri okuyucusunu kontrol eder, ardından `~/Applications/Codex Usage.app` dosyasını açar. Güncellemek için Codex Usage’ı kapatıp güncel kaynak kodun temiz bir kopyasında aynı komutu çalıştır. Yeniden derleme sonrasında macOS tekrar Erişilebilirlik izni isteyebilir.
+
+**Mevcut Apple Development imzalı sürümü güncellerken** yerel kurulum adımını atla. Uygulamayı kapat ve aynı imza kimliğini kullan. Temiz bir kopyada önce `npm ci --ignore-scripts`, sonra `npm run build:mac -- --out "/uygulamanın/bulunduğu/klasör"` çalıştır. Örnek yolu mevcut `Codex Usage.app` dosyasını içeren klasörle değiştir ve uygulamayı oradan tekrar aç.
 
 Uygulamayı sabit bir konumda tut. Erişilebilirlik izni varsa uygulama Paylaş düğmesinin yerini okur. İzin yoksa pencere boyutlarından tahmin eder. Sayacı sürükleyerek konumunu değiştirebilirsin.
 

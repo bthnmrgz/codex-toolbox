@@ -1,6 +1,6 @@
 {
   "name": "codex-usage",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,7 +13,9 @@
     "test:ui": "playwright test",
     "build": "node scripts/build.mjs",
     "build:mac": "node scripts/build-mac.mjs",
+    "install:mac": "node scripts/install-mac.mjs",
     "test:mac": "node scripts/build-mac.mjs --test",
+    "test:install:mac": "node test/install-mac.mjs",
     "test:auto-start": "node test/auto-start.mjs",
     "test:capture": "TOOLBOX_CAPTURE=.impeccable/review playwright test",
     "check:installed": "node scripts/check-installed.mjs",

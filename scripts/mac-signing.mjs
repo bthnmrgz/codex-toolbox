@@ -1,6 +1,10 @@
-import {spawnSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {lstatSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 
 export const bundleID='local.codextoolbox.promptlarim';
+export const localBundleID='local.codexusage.agent';
 
 export function selectIdentity(list,preferred='') {
   const matches=list.matchAll(/^\s*\d+\)\s+([a-f0-9]{40})\s+"Apple Development: [^"\r\n]+"\s*$/gmi);
@@ -38,6 +42,33 @@ export function signWatcher(binary,identity) {
   const id=bundleID+'.watcher';
   codesign(['--force','--sign',identity,'--identifier',id,'--timestamp=none',binary],'Yardımcı imzalanamadı.');
   codesign(['--verify','--strict','-R','=anchor apple generic and identifier "'+id+'"',binary],'Yardımcı imzası geçersiz.');
+}
+
+// Local builds are compiled on the destination Mac. They never inherit the
+// developer build's bundle ID, signing requirements or Accessibility grant.
+export function signLocal(file,id) {
+  codesign(['--force','--sign','-','--identifier',id,'--timestamp=none',file],'Local signing failed.');
+}
+
+export function verifyLocal(app) {
+  if (!lstatSync(app).isDirectory()) throw new Error('Expected a local app directory, not a link or file.');
+  for (const [file,id] of [[app,localBundleID],[join(app,'Contents/Helpers/UsageWatcher'),localBundleID+'.watcher']]) {
+    const error='Expected a valid local Codex Usage build. Refusing to replace another application.';
+    codesign(['--verify','--strict','-R','=identifier "'+id+'"',file],error);
+    if (!/^Signature=adhoc$/m.test(codesign(['--display','--verbose=2',file],error))) throw new Error(error);
+  }
+}
+
+// Run only after verifying the local bundle. No desktop profile or GUI needed.
+export function checkLocalReader(app) {
+  const home=mkdtempSync(join(tmpdir(),'codex-usage-check-'));
+  try {
+    execFileSync(join(app,'Contents/MacOS/CodexUsage'),['--check-install'],{
+      stdio:'inherit',timeout:15000,env:{HOME:home,CODEX_HOME:home}
+    });
+  } finally {
+    rmSync(home,{recursive:true,force:true});
+  }
 }
 
 export function signRelease(app,identity) {

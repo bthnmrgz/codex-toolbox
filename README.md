@@ -6,6 +6,12 @@ See how many tokens your current Codex chat has used, what those tokens would co
 
 The Mac app follows the active local chat. Click the counter beside **Share** to open **Credits**. Switch to **Compare** to see how the same work would fit on other plans.
 
+**Ask your coding agent to install the Mac counter**
+
+```text
+Install the floating Codex Usage counter from https://github.com/bthnmrgz/codex-usage on this Mac. Follow AGENTS.md, open the app and verify that it works.
+```
+
 <p>
   <img src="docs/mac-credits.png" width="365" alt="Credits for a sample chat. 101,163 tokens, 5.13 estimated credits and a $0.21 API equivalent.">
   <img src="docs/mac-compare.png" width="365" alt="The same chat would use about 147.65% of a Plus weekly allowance and 5.68% on Pro 500.">
@@ -27,19 +33,21 @@ All screenshots use sample data. Codex Usage is an independent project unaffilia
 
 ## Install
 
-The **Mac app (0.21.0)** and **Codex plugin (0.7.0)** work independently. Choose the Mac app for the floating counter and detailed activity views, or the [plugin](docs/plugin-credits.png) for a summary inside Codex.
+The **Mac app (0.21.1)** and **Codex plugin (0.7.0)** work independently. Choose the Mac app for the floating counter and detailed activity views, or the [plugin](docs/plugin-credits.png) for a summary inside Codex.
 
 [Download the source](https://github.com/bthnmrgz/codex-usage/archive/refs/heads/main.zip) or clone the repository. Run the commands below from the folder containing `package.json`.
 
 ### Mac app
 
-Use macOS 14 or later, Codex desktop, Node.js 22.13 or later, a recent Xcode toolchain and an Apple Development signing identity in Keychain. Keep Node installed after building.
+Use macOS 14 or later, Codex desktop, Node.js 22.13 or later with npm, and Apple Command Line Tools with the macOS 14 SDK or newer. Keep Node installed. No Apple developer account or certificate is required for a local install.
 
 ```sh
-npm ci --ignore-scripts
-npm run build:mac
-open "macos/build/Codex Usage.app"
+npm run install:mac
 ```
+
+From a fresh checkout, the [agent installer](AGENTS.md) installs the locked dependencies, builds the app on your Mac, checks the app and its reader, then opens `~/Applications/Codex Usage.app`. To update, quit Codex Usage and run the same command from a fresh copy of the latest source. macOS may ask for Accessibility again after a local rebuild.
+
+**Existing Apple Development builds only.** Quit the app and keep its current signing identity. In a fresh checkout run `npm ci --ignore-scripts`, then `npm run build:mac -- --out "/path/to/parent"`. Replace the example path with the folder containing the existing `Codex Usage.app` and reopen it there. Skip the local installer.
 
 Keep the app at a stable path. With Accessibility access, the app locates the Share button precisely. Without it, usage tracking still works, the position is estimated from window bounds and sending a question is unavailable. You can drag the counter to adjust its position.
 

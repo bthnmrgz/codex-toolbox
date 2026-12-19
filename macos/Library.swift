@@ -78,6 +78,16 @@ final class Helper {
     private var input: FileHandle?
     private var output: FileHandle?
 
+    #if LOCAL_INSTALL
+    // Probe the bundled reader before installing, without starting the UI.
+    static func checkInstallation() throws {
+        let helper = Helper()
+        defer { helper.disconnect() }
+        let reply = try helper.exchange(["op":"state","follow":true])
+        guard reply.chrome != nil, reply.error == nil else { throw HelperError.invalid }
+    }
+    #endif
+
     func request(_ object: [String: Any], completion: @escaping (Result<Reply, Error>) -> Void) {
         queue.async { [self] in
             let result = Result { try exchange(object) }
@@ -305,7 +315,7 @@ enum Screen { case usage, chats, advanced }
     func observe() {
         guard !observing else { return }
         let source = Timer(timeInterval:0.6,repeats:true) { [weak self] _ in
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 guard let self,self.observing else {return}
                 self.ticks += 1
                 if self.ticks >= 10 {

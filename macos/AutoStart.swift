@@ -7,7 +7,11 @@ enum AutoStart {
     static let pauseFile = URL(fileURLWithPath:ProcessInfo.processInfo.environment["TEST_PAUSE_FILE"]!)
     #else
     static let codexID = "com.openai.codex"
+    #if LOCAL_INSTALL
+    static let toolboxID = "local.codexusage.agent"
+    #else
     static let toolboxID = "local.codextoolbox.promptlarim"
+    #endif
     static let pauseFile = URL.applicationSupportDirectory
         .appending(path:toolboxID).appending(path:"quit-session")
     #endif

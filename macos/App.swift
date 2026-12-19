@@ -267,7 +267,7 @@ final class PanelView: NSHostingView<ThemedContent> {
         guard anchorTimer?.timeInterval != interval else { return }
         anchorTimer?.invalidate()
         let timer=Timer(timeInterval:interval,repeats:true) { [weak self] _ in
-            Task { @MainActor in self?.positionTick() }
+            Task { @MainActor [weak self] in self?.positionTick() }
         }
         timer.tolerance=interval/8
         RunLoop.main.add(timer,forMode:.common)
@@ -696,6 +696,19 @@ enum StartupService {
 @main struct CodexUsageApp {
     @MainActor static func main() {
         signal(SIGPIPE,SIG_IGN)
+        #if LOCAL_INSTALL
+        if CommandLine.arguments.dropFirst().elementsEqual(["--check-install"]) {
+            guard Bundle.main.bundleIdentifier == AutoStart.toolboxID else { exit(1) }
+            do {
+                try Helper.checkInstallation()
+                print("PASS  Codex Usage and its bundled reader started")
+            } catch {
+                print("Codex Usage could not start its local Node.js reader.")
+                exit(1)
+            }
+            return
+        }
+        #endif
         #if !TOOLBOX_TEST
         if CommandLine.arguments.count == 2,
            ["--auto-start-status","--enable-auto-start","--disable-auto-start"].contains(CommandLine.arguments[1]) {
