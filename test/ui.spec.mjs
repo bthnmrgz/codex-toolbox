@@ -18,7 +18,7 @@ const test=base.extend({
     const home=mkdtempSync(join(tmpdir(),'toolbox-ui-'));
     const file=rollout(home,id,8420);
     const client=new Client({name:'toolbox-test',version:'1.0'});
-    const transport=new StdioClientTransport({command:process.execPath,args:[resolve('plugins/codex-toolbox/dist/main.mjs')],
+    const transport=new StdioClientTransport({command:process.execPath,args:[resolve('plugins/codex-usage/dist/main.mjs')],
       env:{CODEX_HOME:home,HOME:home}});
     await client.connect(transport);
     const tool=(name,args={})=>client.callTool({name,arguments:args,_meta:{threadId:id}});
@@ -73,7 +73,7 @@ test('Explain usage sends only the latest question once after an explicit click'
   await button.evaluate(el=>el.click());
   expect(await page.evaluate(()=>window.sent)).toEqual([]);
   appendFileSync(file,record(12345));
-  const {question}=(await tool('toolbox_state'))._meta.toolbox;
+  const {question}=(await tool('usage_state'))._meta.toolbox;
   expect(question).toBeTruthy();
   await button.dblclick();
   await expect(f.locator('#feedback')).toContainText('Asking Codex');
@@ -134,12 +134,44 @@ test('the panel hides stale usage when a thread is unavailable or changes',async
   await expect(f.locator('#metrics')).not.toBeVisible();
 });
 
+const comparison={
+  model:'GPT-6.3 Astra',
+  rows:[
+    {plan:'Plus',percent:121.56,current:false},
+    {plan:'Pro 100',percent:21.93,current:false},
+    {plan:'Pro 200',percent:10.97,current:false},
+    {plan:'Pro 500',percent:4.68,current:true}
+  ]
+};
+
+test('Compare distinguishes zero, tiny and unavailable estimates and discards stale rows',async({page,panel})=>{
+  const {frame:f,mount,tool}=panel;
+  await mount();
+  const state=(await tool('usage_state'))._meta.toolbox;
+  const send=weekly=>page.evaluate(s=>window.sendState(s),{...state,weekly});
+  await f.locator('#compare summary').click();
+  await expect(f.locator('#comparison-note')).toContainText('once this chat has a weekly estimate');
+  const weekly={chatPercent:0.001,resetsAt:Math.floor(Date.now()/1000)+86400};
+  await send({...weekly,comparison:{...comparison,rows:comparison.rows.map(r=>({...r,percent:0.001}))}});
+  await expect(f.locator('#plans .current dd')).toHaveText('<0.01%');
+  await send({...weekly,chatPercent:0,comparison:{...comparison,rows:comparison.rows.map(r=>({...r,percent:0}))}});
+  await expect(f.locator('#plans dd')).toHaveText(['0%','0%','0%','0%']);
+  await send(weekly);
+  await expect(f.locator('#plans .plan')).toHaveCount(0);
+  await expect(f.locator('#source')).toBeHidden();
+  await expect(f.locator('#comparison-note')).toContainText('No comparison available');
+  await send({...weekly,chatPercent:null,comparison});
+  await expect(f.locator('#weekly')).toHaveText('—');
+  await expect(f.locator('#plans')).toBeHidden();
+  expect(await page.evaluate(()=>window.sent)).toEqual([]);
+});
+
 for (const [width,height,theme] of [[380,820,'light'],[380,820,'dark'],[320,600,'dark'],[620,780,'light']]) {
   test('layout and keyboard access '+width+' '+theme,async({page,panel})=>{
     const {frame:f,mount}=panel;
     await page.setViewportSize({width,height});
     await mount({theme});
-    const state=(await panel.tool('toolbox_state'))._meta.toolbox;
+    const state=(await panel.tool('usage_state'))._meta.toolbox;
     state.credits={uncached:3.5,cached:0.13,output:0.05,total:3.68};
     state.weekly={chatPercent:0.006,resetsAt:Math.floor(Date.now()/1000)+86400};
     await page.evaluate(s=>window.sendState(s),state);
@@ -156,7 +188,22 @@ for (const [width,height,theme] of [[380,820,'light'],[380,820,'dark'],[320,600,
     await page.keyboard.press('Tab');
     await expect(f.locator('#explain')).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(f.locator('summary')).toBeFocused();
+    await expect(f.locator('#compare summary')).toBeFocused();
+    await page.keyboard.press('Enter');
+    state.weekly={...state.weekly,comparison,chatPercent:4.68};
+    await page.evaluate(s=>window.sendState(s),state);
+    await expect(f.locator('#plans dd')).toHaveText(['121.56%','21.93%','10.97%','4.68%']);
+    await expect(f.locator('#plans .current dt')).toContainText('Pro 500');
+    await expect(f.locator('#plans small')).toHaveText('Current');
+    await expect(f.locator('#source')).toHaveText('ModelDial · Dec 2026');
+    await expect(f.locator('#comparison-note')).toContainText('GPT-6.3 Astra');
+    const full=await f.locator('#plans .plan').first().evaluate(row=>
+      getComputedStyle(row,'::after').width===getComputedStyle(row,'::before').width);
+    expect(full).toBe(true);
+    expect(Math.max(...await dimensions())).toBe(0);
+    if (path) await page.screenshot({path:join(path,'compare-'+width+'-'+theme+'.png')});
+    await page.keyboard.press('Tab');
+    await expect(f.locator('#rates summary')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(f.locator('#cached-cost')).toHaveText('0.13');
     await expect(f.locator('#cached-cost')).toBeVisible();

@@ -34,6 +34,7 @@ extension WeeklyQuota {
         return "≈%"+percentage
     }
     var planLabel:String {
+        if let label=comparison?.rows.first(where:{$0.current})?.plan {return label}
         switch plan?.lowercased() {
         case "promax","pro_max","pro-max","pro max": return "Pro Max"
         case "free","go","plus","pro","team","business","enterprise","edu": return plan?.capitalized ?? "Codex"
@@ -169,6 +170,7 @@ struct Content: View {
             switch library.screen {
             case .usage: TokenDetails(library:library).id(library.chat?.id)
             case .chats: ChatOptions(library:library)
+            case .compare: ComparePlans(library:library)
             }
         }
         .frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.topLeading)

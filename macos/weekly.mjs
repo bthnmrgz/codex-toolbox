@@ -1,3 +1,4 @@
+import {comparePlans} from './compare.mjs';
 import {fstatSync,readSync} from 'node:fs';
 import {standardRate,weight} from './credits.mjs';
 import {periodUsageFiles,recentUsageFiles} from './history.mjs';
@@ -189,7 +190,7 @@ export function chatShareReader(home) {
             boundary=(grew && old.boundary) || firstOfWeek(fd,last);
             if (!boundary) throw new Error('Incomplete window');
             const {first,previous}=boundary;
-            entry={id,first,last,weight:contribution(first,last,model,previous)};
+            entry={id,model,first,last,weight:contribution(first,last,model,previous)};
           }
           return {identity,stamp,path:row.rollout_path,model,period,size:stat.size,mtime:stat.mtimeMs,boundary,last,entry};
         });
@@ -212,7 +213,8 @@ export function chatShareReader(home) {
       const {plan,resetsAt,measuredAt,usedPercent}=finish.quota;
       const growth=usedPercent-start.quota.usedPercent;
       if (growth<=0 || finish.at<=start.at || resetsAt*1000<=now) return null;
-      return {chatPercent:growth*chat.weight/total,plan,resetsAt,measuredAt};
+      const chatPercent=growth*(chat.weight/total);
+      return {chatPercent,plan,resetsAt,measuredAt,comparison:comparePlans(plan,chat.model,chatPercent)};
     } catch {return null}
   };
 }

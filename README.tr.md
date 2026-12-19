@@ -1,17 +1,17 @@
-# Codex Toolbox
+# Codex Usage
 
 Açık Codex sohbetinin toplam token sayısını, tahmini kredi tüketimini ve haftalık kotadan ne kadar pay aldığını gösterir.
 
 Mac uygulaması sayacı **Paylaş** düğmesinin yanına yerleştirir. Sohbet değiştirdiğinde sayaç kendiliğinden güncellenir. İsteğe bağlı Codex eklentisi aynı sohbetin özetini gösterir.
 
-[Kurulum](#kurulum) · [Veriler](#veriler) · [English](README.md)
+[Kurulum](#kurulum) · [Planları karşılaştır](#planları-karşılaştır) · [Veriler](#veriler) · [English](README.md)
 
 <p>
   <img src="docs/mac-haftalik.png" width="365" alt="Sohbet toplamı, tahmini haftalık pay ve işlem türlerine göre girdi dağılımı">
-  <img src="docs/mac-credits.png" width="365" alt="Önbellekli ve önbelleksiz girdi ile çıktının tahmini kredi karşılığı">
+  <img src="docs/mac-compare.png" width="365" alt="Aynı örnek sohbetin Plus, Pro 100, Pro 200 ve Pro 500 haftalık kotalarındaki payları">
 </p>
 
-Görsellerde örnek veriler kullanıldı. Codex Toolbox, OpenAI’dan bağımsız bir projedir.
+Görsellerde örnek veriler kullanıldı. Codex Usage, OpenAI’dan bağımsız bir projedir.
 
 ## Kullanım
 
@@ -20,13 +20,21 @@ Görsellerde örnek veriler kullanıldı. Codex Toolbox, OpenAI’dan bağımsı
 - Tek bir sohbeti izlemek için sol üstteki konuşma simgesine tıkla. **Follow the active chat** seçeneği otomatik takibi yeniden başlatır. Uygulama yeniden açıldığında otomatik takip etkinleşir.
 - Konum, tema ve otomatik açılış için sayaca sağ tıkla. Kullanım ekranları İngilizce, ayarlar Türkçe.
 
+## Planları karşılaştır
+
+Mac’te sayaç panelinin altından, eklentide haftalık payın altından **Compare** seçeneğini aç. Aynı sohbetin bu hafta Plus, Pro 100, Pro 200 ve Pro 500 kotalarının yüzde kaçını kullanacağını görürsün. **Current** mevcut planını gösterir. **%125** görüyorsan bu iş haftalık kotayı dörtte bir oranında aşardı. Compare sohbete mesaj göndermez.
+
+Hesap bu sohbetin mevcut kota dönemindeki tahmini payından başlar. Örneğin sohbet planında %6 kullanmışsa, aynı modelde iki kat kapasite sunan bir planda yaklaşık %3 kullanırdı.
+
+[OpenAI’ın plan tablosunda](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers) kesin haftalık oranlar bulunmuyor. Karşılaştırma için [ModelDial’ın Aralık 2026 verilerini](https://modeldial.com/en/subscriptions/codex?currency=USD&period=month&provider=OpenAI&view=catalog) uygulamaya ekledik. Bunlar bağımsız ölçüm ve tahminlerdir. Hesap, önceki mesajlarda farklı modeller kullanılmış olsa bile sohbetin kayıtlı modelini esas alır. Hız ve kota değişiklikleri sonucu etkileyebilir. Yeterli kayıt yoksa veya model ya da plan desteklenmiyorsa karşılaştırma gösterilmez.
+
 ## Codex’e sor
 
 Panelin altındaki **Explain usage ↗** düğmesi açık sohbete tek bir soru gönderir. Codex’ten en çok tokenı neyin tükettiğini iki kısa cümleyle açıklamasını ve bir tasarruf önerisi vermesini ister. Bu işlem normal bir sohbet mesajı gibi token kullanır.
 
 Soruda toplam token sayıları ve varsa en yüksek girdi payına sahip işlem türü yer alır. Dosya adları, komutlar, çıktılar veya sohbet metinleri eklenmez.
 
-Mac’te mesaj göndermek için **Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik** altında **Codex Toolbox** izni gerekir. Tek Codex penceresi açık olmalı, yazı alanı boş olmalı ve önceki yanıt bitmiş olmalı. Sayacı farklı bir sohbete sabitlediysen önce o sohbeti Codex’te aç. Gönderim doğrulanamazsa taslağı kontrol et. Uygulama kendiliğinden yeniden göndermez.
+Mac’te mesaj göndermek için **Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik** altında **Codex Usage** izni gerekir. Tek Codex penceresi açık olmalı, yazı alanı boş olmalı ve önceki yanıt bitmiş olmalı. Sayacı farklı bir sohbete sabitlediysen önce o sohbeti Codex’te aç. Gönderim doğrulanamazsa taslağı kontrol et. Uygulama kendiliğinden yeniden göndermez.
 
 Eklentide düğme yalnızca sohbet mesajı göndermeyi destekleyen sürümlerde görünür. Tarayıcı önizlemesinde yalnızca kullanım bilgileri gösterilir.
 
@@ -57,7 +65,7 @@ macOS 14 veya üzeri, Codex masaüstü uygulaması, Node.js 22.13 veya üzeri, g
 ```sh
 npm ci --ignore-scripts
 npm run build:mac
-open "macos/build/Codex Toolbox.app"
+open "macos/build/Codex Usage.app"
 ```
 
 Uygulamayı sabit bir konumda tut. Erişilebilirlik izni varsa uygulama Paylaş düğmesinin yerini okur. İzin yoksa pencere boyutlarından tahmin eder. Sayacı sürükleyerek konumunu değiştirebilirsin.
@@ -70,10 +78,10 @@ Node.js 22.13 veya üzeri ve yerel eklentileri destekleyen bir Codex kurulumu ge
 
 ```sh
 codex plugin marketplace add "$PWD"
-codex plugin add codex-toolbox@codex-toolbox-local
+codex plugin add codex-usage@codex-usage-local
 ```
 
-Codex’i yeniden aç. Desteklenen sürümlerde yan panelden **Codex Toolbox** seçeneğini veya [Usage.codextoolbox](Usage.codextoolbox) dosyasını açabilirsin. Eklentide token, kredi ve kota özeti bulunur. Yüzen sayaç ve ayrıntılı işlem dökümü Mac uygulamasındadır.
+Codex’i yeniden aç. Desteklenen sürümlerde yan panelden **Codex Usage** seçeneğini veya [Usage.codexusage](Usage.codexusage) dosyasını açabilirsin. Eklenti token, kredi ve kota özetini gösterir. **Compare** ile planları karşılaştırabilirsin. Yüzen sayaç ve ayrıntılı işlem dökümü Mac uygulamasındadır.
 
 ## Veriler
 
@@ -86,4 +94,4 @@ Codex’i yeniden aç. Desteklenen sürümlerde yan panelden **Codex Toolbox** s
 
 Bağımlılıkları kurduktan sonra `npm run build` ile eklentiyi derle. `npm test` kullanım hesaplarını, `npm run test:codex` geçici profilde eklentiyi ve `npm run test:ui` tarayıcı arayüzünü sınar. Mac’te `npm run test:mac` ve `npm run test:auto-start` ile pencere davranışını ve otomatik açılışı test edebilirsin.
 
-[Bağımlılık lisansları](plugins/codex-toolbox/dist/THIRD-PARTY-NOTICES.txt)
+[Bağımlılık lisansları](plugins/codex-usage/dist/THIRD-PARTY-NOTICES.txt)

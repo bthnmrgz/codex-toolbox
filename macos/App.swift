@@ -128,7 +128,7 @@ final class PanelView: NSHostingView<ThemedContent> {
         host.wantsLayer = true
         panel.contentView = host
         panel.contentMinSize = NSSize(width:288,height:160)
-        panel.title = "Codex Toolbox · Usage"
+        panel.title = "Codex Usage"
         for window in [button,panel] {
             window.appearance = effectiveTheme()
         }
@@ -195,8 +195,8 @@ final class PanelView: NSHostingView<ThemedContent> {
     func setUpEditing() {
         let bar = NSMenu()
         let app = NSMenu()
-        app.addItem(withTitle:"Codex Toolbox’dan Çık",action:#selector(quit),keyEquivalent:"q").target=self
-        let menuRoot = bar.addItem(withTitle:"Codex Toolbox",action:nil,keyEquivalent:"")
+        app.addItem(withTitle:"Codex Usage uygulamasından çık",action:#selector(quit),keyEquivalent:"q").target=self
+        let menuRoot = bar.addItem(withTitle:"Codex Usage",action:nil,keyEquivalent:"")
         menuRoot.submenu = app
         let editMenu = NSMenu(title:"Düzen")
         for (label,action,key) in [("Geri Al","undo:","z"),("Yinele","redo:","Z"),("Kes","cut:","x"),
@@ -209,11 +209,11 @@ final class PanelView: NSHostingView<ThemedContent> {
     }
     func setUpStatus() {
         let item = NSStatusBar.system.statusItem(withLength:NSStatusItem.squareLength)
-        let icon = NSImage(systemSymbolName:"chart.bar",accessibilityDescription:"Codex Toolbox")
-          ?? NSImage(systemSymbolName:"terminal",accessibilityDescription:"Codex Toolbox")
+        let icon = NSImage(systemSymbolName:"chart.bar",accessibilityDescription:"Codex Usage")
+          ?? NSImage(systemSymbolName:"terminal",accessibilityDescription:"Codex Usage")
         icon?.isTemplate = true
         item.button?.image = icon
-        item.button?.toolTip = "Codex Toolbox · Açmak için tıkla, ayarlar için sağ tıkla"
+        item.button?.toolTip = "Codex Usage · Açmak için tıkla, ayarlar için sağ tıkla"
         item.button?.target = self
         item.button?.action = #selector(trayAction)
         item.button?.sendAction(on:[.leftMouseUp,.rightMouseUp])
@@ -511,7 +511,7 @@ final class PanelView: NSHostingView<ThemedContent> {
         let width,height:CGFloat
         switch library.screen {
         case .chats: width=390; height=422
-        case .usage:
+        case .usage, .compare:
             let scale=max(1,library.chrome.scale)
             width=ceil(438*scale)
             height=ceil(574*scale)
@@ -608,7 +608,7 @@ final class PanelView: NSHostingView<ThemedContent> {
             _ = action(title,#selector(toggleStartup),service.status == .enabled)
         }
         menu.addItem(.separator())
-        _ = action("Codex Toolbox’dan çık",#selector(quit))
+        _ = action("Codex Usage uygulamasından çık",#selector(quit))
         self.menu = menu
         menu.popUp(positioning:nil,at:NSEvent.mouseLocation,in:nil)
         self.menu=nil
@@ -692,7 +692,7 @@ enum StartupService {
     }
 }
 
-@main struct ToolboxApp {
+@main struct CodexUsageApp {
     @MainActor static func main() {
         signal(SIGPIPE,SIG_IGN)
         #if !TOOLBOX_TEST

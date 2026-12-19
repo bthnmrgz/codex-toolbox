@@ -13,7 +13,7 @@ const {version}=JSON.parse(readFileSync('package.json','utf8'));
 const test=process.argv.includes('--test');
 const out=process.argv.indexOf('--out');
 const directory=out<0?resolve('macos/build'):resolve(process.argv[out+1]);
-const title=test?'ToolboxTest':'Codex Toolbox';
+const title=test?'UsageTest':'Codex Usage';
 const identity=test?null:localIdentity();
 const current=join(directory,title+'.app');
 const previous=process.argv.indexOf('--previous');
@@ -27,13 +27,13 @@ if (!test) process.once('exit',()=>{
 });
 const dest=join(app,'Contents');
 const resources=join(dest,'Resources');
-const binary=join(dest,'MacOS','CodexToolbox');
+const binary=join(dest,'MacOS','CodexUsage');
 const cache=resolve(process.env.TOOLBOX_BUILD_DIR||join(here,'macos/build'));
 mkdirSync(cache,{recursive:true});
 mkdirSync(join(dest,'MacOS'),{recursive:true});
 mkdirSync(resources,{recursive:true});
 const run=(cmd,args)=>execFileSync(cmd,args,{stdio:'inherit'});
-const inputs=['App','AutoStart','MenuShortcut','Content','InputDetails','SourceDetails','Library','Launcher','UsageChat','Theme','ShareAnchor',...(test?['Smoke']:[])].map(name=>'macos/'+name+'.swift');
+const inputs=['App','AutoStart','MenuShortcut','Content','ComparePlans','InputDetails','SourceDetails','Library','Launcher','UsageChat','Theme','ShareAnchor',...(test?['Smoke']:[])].map(name=>'macos/'+name+'.swift');
 const swift=['swiftc','-swift-version','5','-target',(process.arch==='arm64'?'arm64':'x86_64')+'-apple-macosx14.0',
     '-module-cache-path',join(cache,'SwiftCache')];
 run('xcrun',[...swift,...(test?['-D','TOOLBOX_TEST']:['-O']),'-o',binary,...inputs]);
@@ -41,18 +41,18 @@ await build({absWorkingDir:here,entryPoints:['macos/library.mjs'],outdir:resourc
   bundle:true,minify:true,legalComments:'inline',platform:'node',target:'node22.13',format:'esm',
   banner:{js:"import {createRequire} from 'node:module'; const require=createRequire(import.meta.url);"}});
 writeFileSync(join(resources,'THIRD-PARTY-NOTICES.txt'),
-  readFileSync('plugins/codex-toolbox/dist/THIRD-PARTY-NOTICES.txt','utf8')+
+  readFileSync('plugins/codex-usage/dist/THIRD-PARTY-NOTICES.txt','utf8')+
   '\n\ngpt-tokenizer · o200k_base\n'+readFileSync('node_modules/gpt-tokenizer/LICENSE','utf8'));
 const iconDir=join(cache,'Toolbox.iconset');
 mkdirSync(iconDir,{recursive:true});
 for(const name of ['icon_256x256.png','icon_128x128@2x.png']) {
-  copyFileSync('plugins/codex-toolbox/assets/toolbox.png',join(iconDir,name));
+  copyFileSync('plugins/codex-usage/assets/toolbox.png',join(iconDir,name));
 }
 run('/usr/bin/iconutil',['-c','icns',iconDir,'-o',join(resources,'Toolbox.icns')]);
 const plist=join(dest,'Info.plist');
 const metadata={
   CFBundleIdentifier:bundleID+(test?'.smoke':''),
-  CFBundleName:title,CFBundleDisplayName:title,CFBundleExecutable:'CodexToolbox',CFBundlePackageType:'APPL',
+  CFBundleName:title,CFBundleDisplayName:title,CFBundleExecutable:'CodexUsage',CFBundlePackageType:'APPL',
   CFBundleIconFile:'Toolbox',CFBundleShortVersionString:version,CFBundleVersion:version,
   CFBundleDevelopmentRegion:'tr',LSMinimumSystemVersion:'14.0',LSUIElement:true,
   NSHighResolutionCapable:true,NSPrincipalClass:'NSApplication',ToolboxNode:process.execPath
@@ -65,13 +65,13 @@ if (test) {
 } else {
   const agentDir=join(dest,'Library','LaunchAgents');
   const agent=join(agentDir,bundleID+'.watcher.plist');
-  const helper=join(dest,'Helpers','ToolboxWatcher');
+  const helper=join(dest,'Helpers','UsageWatcher');
   mkdirSync(agentDir,{recursive:true});
   mkdirSync(join(dest,'Helpers'),{recursive:true});
   run('xcrun',[...swift,'-O','-parse-as-library','-o',helper,'macos/AutoStart.swift','macos/Watcher.swift']);
   signWatcher(helper,identity);
   writeFileSync(agent,JSON.stringify({
-    Label:bundleID+'.watcher',BundleProgram:'Contents/Helpers/ToolboxWatcher',
+    Label:bundleID+'.watcher',BundleProgram:'Contents/Helpers/UsageWatcher',
     KeepAlive:true,ThrottleInterval:10,LimitLoadToSessionType:'Aqua',ProcessType:'Background'
   }));
   run('/usr/bin/plutil',['-convert','xml1',agent]);
@@ -112,7 +112,7 @@ if (test) {
     ALTER TABLE threads ADD COLUMN model TEXT DEFAULT 'gpt-6.3-astra';
     ALTER TABLE threads ADD COLUMN rollout_path TEXT;`);
   for (const [id,path] of [[first,file],[second,secondFile]]) {
-    db.prepare('UPDATE threads SET rollout_path=?,updated_at=? WHERE id=?').run(path,Math.floor(Date.now()/1000),id);
+    db.prepare('UPDATE threads SET rollout_path=?,updated_at=?,model=? WHERE id=?').run(path,Math.floor(Date.now()/1000),id===first?'gpt-6.3-astra':'gpt-6.2-sol',id);
   }
   db.close();
   // Two concurrent chats share the same plan window, with different weights.
@@ -121,9 +121,8 @@ if (test) {
     const item=JSON.parse(record(value));
     item.payload.info.total_token_usage.cached_input_tokens=value*9+Math.floor(value/2);
     item.timestamp=new Date((now-seconds)*1000).toISOString();
-    item.payload.rate_limits={limit_id:'codex',plan_type:'plus',
-      primary:{window_minutes:300,used_percent:8,resets_at:now+3600},
-      secondary:{window_minutes:10080,used_percent:used,resets_at:now+259200}};
+    item.payload.rate_limits={limit_id:'codex',plan_type:'promax',
+      primary:{window_minutes:10080,used_percent:used,resets_at:now+259200}};
     return JSON.stringify(item)+'\n';
   }
   function populate(path,id,amount) {

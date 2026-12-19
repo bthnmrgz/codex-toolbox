@@ -1,7 +1,7 @@
 import { build } from 'esbuild';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-const root = fileURLToPath(new URL('../plugins/codex-toolbox/',import.meta.url));
+const root = fileURLToPath(new URL('../plugins/codex-usage/',import.meta.url));
 const at = name=>root+name;
 await mkdir(at('dist'),{recursive:true});
 const base = {metafile:true,bundle:true,minify:true,legalComments:'inline',logLevel:'warning'};

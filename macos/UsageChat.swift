@@ -2,7 +2,7 @@ import AppKit
 import ApplicationServices
 
 enum UsageChatIssue:String,Error {
-    case permission="Allow Codex Toolbox in System Settings → Privacy & Security → Accessibility to ask in chat."
+    case permission="Allow Codex Usage in System Settings → Privacy & Security → Accessibility to ask in chat."
     case wrongChat="Open this chat in Codex or choose Follow the active chat."
     case multiple="Keep one Codex window open before asking."
     case draft="Finish your draft or remove attachments first. Nothing sent."

@@ -6,10 +6,10 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
-import {threadKey} from '../plugins/codex-toolbox/server/usage.mjs';
+import {threadKey} from '../plugins/codex-usage/server/usage.mjs';
 
-const info=JSON.parse(execFileSync('codex',['mcp','get','codex_toolbox','--json'],{encoding:'utf8'}));
-const root=fileURLToPath(new URL('../plugins/codex-toolbox/',import.meta.url));
+const info=JSON.parse(execFileSync('codex',['mcp','get','codex_usage','--json'],{encoding:'utf8'}));
+const root=fileURLToPath(new URL('../plugins/codex-usage/',import.meta.url));
 const {cwd,command,args}=info.transport;
 assert.ok(info.enabled && command==='node');
 assert.deepEqual(args,['./dist/main.mjs']);
@@ -23,18 +23,19 @@ const transport=new StdioClientTransport({command,args,cwd,env:{HOME:homedir(),C
 try {
   await client.connect(transport);
   const {tools}=await client.listTools();
-  const meta=tools.find(t=>t.name==='open_toolbox')._meta;
+  const meta=tools.find(t=>t.name==='open_usage')._meta;
   const {contents}=await client.readResource({uri:meta.ui.resourceUri});
   assert.ok(contents[0].text.includes('Chat usage'));
-  const result=await client.callTool({name:'open_toolbox',arguments:{},_meta:threadId ? {threadId} : {}});
+  const result=await client.callTool({name:'open_usage',arguments:{},_meta:threadId ? {threadId} : {}});
   assert.ok(!result.isError);
   assert.ok(contents[0].text.includes('Explain usage'));
+  assert.ok(contents[0].text.includes('Compare'));
   const {thread,usage,weekly,credits,question}=result._meta.toolbox;
   assert.equal(thread,threadId);
   console.log(JSON.stringify({
     version:client.getServerVersion().version,installedBundleMatches:true,
     threadEntry:meta['openai/ui'].entrypoints[0].type==='thread',readOnly:tools.every(t=>t.annotations?.readOnlyHint),
-    hasUsageQuestion:!!question,hasWeeklyShare:!!weekly,hasStandardEstimate:!!credits,matchedCurrentThread:!!thread && thread===threadId,
+    hasUsageQuestion:!!question,hasWeeklyShare:!!weekly,comparedPlans:weekly?.comparison?.rows.length ?? 0,hasStandardEstimate:!!credits,matchedCurrentThread:!!thread && thread===threadId,
     last:usage?.last?.input??null,total:usage?.total?.input??null,recordedAt:usage?.at??null
   }));
 } finally {await client.close()}

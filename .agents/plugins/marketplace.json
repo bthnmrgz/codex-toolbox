@@ -1,9 +1,9 @@
 {
-  "name": "codex-toolbox-local",
-  "interface": { "displayName": "Codex Toolbox" },
+  "name": "codex-usage-local",
+  "interface": { "displayName": "Codex Usage" },
   "plugins": [{
-    "name": "codex-toolbox",
-    "source": { "source": "local", "path": "./plugins/codex-toolbox" },
+    "name": "codex-usage",
+    "source": { "source": "local", "path": "./plugins/codex-usage" },
     "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
     "category": "Productivity"
   }]

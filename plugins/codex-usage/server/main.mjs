@@ -19,7 +19,7 @@ const readDetails = inputBreakdownReader(home);
 const manifest = JSON.parse(readFileSync(new URL('../.codex-plugin/plugin.json',import.meta.url),'utf8'));
 const server = new Server({name:manifest.name, version:manifest.version, title:manifest.interface.displayName},
   {capabilities:{tools:{},resources:{}}});
-const uri = 'ui://codex-toolbox/panel-' + manifest.version + '.html';
+const uri = 'ui://codex-usage/panel-' + manifest.version + '.html';
 const resource = {
   uri, name:manifest.interface.displayName, mimeType:'text/html;profile=mcp-app',
   _meta:{
@@ -38,28 +38,28 @@ server.setRequestHandler(ReadResourceRequestSchema,({params})=>{
 const open = z.strictObject({});
 // This is a launcher, not a file reader. Never resolve the host's opaque URI.
 const launch = z.strictObject({file:z.strictObject({
-  name:z.string().endsWith('.codextoolbox'),resourceUri:z.string().trim().min(1)
+  name:z.union([z.string().endsWith('.codexusage'),z.string().endsWith('.codextoolbox')]),resourceUri:z.string().trim().min(1)
 })});
 const appOnly = {ui:{visibility:['app']}};
 const readOnly = {readOnlyHint:true,destructiveHint:false,openWorldHint:false};
 const inputSchema = schema => z.toJSONSchema(schema,{target:'draft-7',io:'input'});
 const tools = [
   {
-    name:'open_toolbox',title:manifest.interface.displayName,
+    name:'open_usage',title:manifest.interface.displayName,
     description:'Open the usage and weekly quota panel for the current Codex chat.',
     inputSchema:inputSchema(open),annotations:readOnly,
     _meta:{ui:{resourceUri:uri}, 'openai/ui':{entrypoints:[{type:'thread'}]},
       'openai/outputTemplate':uri, 'openai/widgetAccessible':true}
   },
   {
-    name:'open_toolbox_file',title:manifest.interface.displayName,
-    description:'Open chat usage from a .codextoolbox shortcut.',
+    name:'open_usage_file',title:manifest.interface.displayName,
+    description:'Open chat usage from a .codexusage shortcut.',
     inputSchema:inputSchema(launch),annotations:readOnly,
     _meta:{ui:{resourceUri:uri,visibility:['app']},
-      'openai/ui':{entrypoints:[{type:'file',extensions:['.codextoolbox']}]}}
+      'openai/ui':{entrypoints:[{type:'file',extensions:['.codexusage','.codextoolbox']}]}}
   },
   {
-    name:'toolbox_state',title:'Refresh chat usage',
+    name:'usage_state',title:'Refresh chat usage',
     description:'Refresh this panel. Usage is limited to the calling thread.',
     inputSchema:inputSchema(open),annotations:readOnly,_meta:appOnly
   }
@@ -70,7 +70,7 @@ server.setRequestHandler(ListToolsRequestSchema,()=>({tools}));
 server.setRequestHandler(CallToolRequestSchema,({params})=>{
   const {name, arguments:args={}} = params;
   if (!tools.some(t=>t.name===name)) throw new McpError(ErrorCode.MethodNotFound,'Unknown tool');
-  const schema = name==='open_toolbox_file' ? launch : open;
+  const schema = name==='open_usage_file' ? launch : open;
   if (!schema.safeParse(args).success) throw new McpError(ErrorCode.InvalidParams,'Unexpected arguments');
   const thread = threadKey(params._meta?.threadId);
   const usage = readUsage(thread);
@@ -80,7 +80,7 @@ server.setRequestHandler(CallToolRequestSchema,({params})=>{
   const credits = details?.credits ?? null;
   const question = usageQuestion(usage,details);
   return {
-    content:name==='open_toolbox' ? [{type:'text',text:'Codex Toolbox ready.'}] : [],
+    content:name==='open_usage' ? [{type:'text',text:'Codex Usage ready.'}] : [],
     _meta:{toolbox:{thread,usage,weekly,credits,...(question ? {question} : {})}}
   };
 });

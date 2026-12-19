@@ -15,9 +15,9 @@ delete env.CODEX_THREAD_ID;
 delete env.OPENAI_API_KEY;
 delete env.CODEX_API_KEY;
 const cli=args=>JSON.parse(execFileSync('codex',[...args,'--json'],{env,cwd:repo,encoding:'utf8'}));
-const marketplace='codex-toolbox-local';
-const pluginId='codex-toolbox@'+marketplace;
-const server='codex_toolbox';
+const marketplace='codex-usage-local';
+const pluginId='codex-usage@'+marketplace;
+const server='codex_usage';
 
 let proc;
 try {
@@ -60,7 +60,7 @@ try {
   const tool=async(threadId,name,args={},meta={})=>{
     const result=await call('mcpServer/tool/call',{threadId,server,tool:name,arguments:args,_meta:meta});
     assert.ok(!result.isError,JSON.stringify(result.content));
-    assert.deepEqual(result.content,name==='open_toolbox'?[{type:'text',text:'Codex Toolbox ready.'}]:[]);
+    assert.deepEqual(result.content,name==='open_usage'?[{type:'text',text:'Codex Usage ready.'}]:[]);
     const state=result._meta.toolbox;
     assert.equal(state.thread,threadId);
     return state;
@@ -69,10 +69,10 @@ try {
   const s=data.find(item=>item.name===server);
   assert.equal(s?.pluginId,pluginId);
   assert.equal(s?.runtimeStatus,'connected');
-  const meta=s.tools.open_toolbox._meta;
+  const meta=s.tools.open_usage._meta;
   assert.deepEqual(meta['openai/ui'].entrypoints,[{type:'thread'}]);
-  assert.deepEqual(Object.keys(s.tools).sort(),['open_toolbox','open_toolbox_file','toolbox_state']);
-  assert.deepEqual(s.tools.toolbox_state._meta.ui.visibility,['app']);
+  assert.deepEqual(Object.keys(s.tools).sort(),['open_usage','open_usage_file','usage_state']);
+  assert.deepEqual(s.tools.usage_state._meta.ui.visibility,['app']);
   assert.ok(Object.values(s.tools).every(t=>t.annotations?.readOnlyHint));
   const resource=await call('mcpServer/resource/read',{threadId:first,server,uri:meta.ui.resourceUri});
   const page=resource.contents[0];
@@ -81,23 +81,25 @@ try {
   assert.equal(page._meta.ui.permissions,undefined);
   assert.equal(page._meta['openai/ui'].preferredDisplayMode,'fullscreen');
   console.log('PASS  Thread entrypoint and full HTML resource delivered over Codex app-server');
-  const a=await tool(first,'open_toolbox',{}, {threadId:second});
-  const b=await tool(second,'open_toolbox');
-  assert.deepEqual(s.tools.open_toolbox_file._meta['openai/ui'].entrypoints,[{type:'file',extensions:['.codextoolbox']}]);
-  const shortcut=await tool(second,'open_toolbox_file',{file:{name:'Usage.codextoolbox',resourceUri:'host-resource://sample'}});
+  const a=await tool(first,'open_usage',{}, {threadId:second});
+  const b=await tool(second,'open_usage');
+  assert.deepEqual(s.tools.open_usage_file._meta['openai/ui'].entrypoints,[{type:'file',extensions:['.codexusage','.codextoolbox']}]);
+  const shortcut=await tool(second,'open_usage_file',{file:{name:'Usage.codexusage',resourceUri:'host-resource://sample'}});
   assert.equal(shortcut.usage.last.input,707);
   assert.deepEqual(shortcut,b);
-  console.log('PASS  The .codextoolbox shortcut opens the same panel in its own thread');
+  const oldShortcut=await tool(second,'open_usage_file',{file:{name:'Usage.codextoolbox',resourceUri:'host-resource://sample'}});
+  assert.deepEqual(oldShortcut,b);
+  console.log('PASS  Both file shortcuts open the same panel in their own thread');
   assert.equal(a.usage.last.input,1083);
   assert.equal(b.usage.last.input,707);
   assert.match(a.question,/Toplam girdi 12996/);
   assert.match(b.question,/Toplam girdi 8484/);
   assert.ok(!a.question.includes(first) && !a.question.includes(second));
   appendFileSync(file,record(2222));
-  const updated=await tool(first,'toolbox_state');
+  const updated=await tool(first,'usage_state');
   assert.equal(updated.usage.total.input,26664);
   assert.match(updated.question,/Toplam girdi 26664/);
-  assert.equal((await tool(second,'toolbox_state')).usage.last.input,707);
+  assert.equal((await tool(second,'usage_state')).usage.last.input,707);
   console.log('PASS  Two ephemeral Codex sessions, two distinct counters, live update and spoof rejection');
 } finally {
   if (proc?.exitCode===null) {

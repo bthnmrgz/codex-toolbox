@@ -1,13 +1,13 @@
 {
-  "name": "codex-toolbox",
-  "version": "0.18.0",
+  "name": "codex-usage",
+  "version": "0.19.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.13"
   },
   "scripts": {
-    "start": "node plugins/codex-toolbox/dist/main.mjs",
+    "start": "node plugins/codex-usage/dist/main.mjs",
     "test": "node --test test/*.test.mjs",
     "test:codex": "node scripts/verify-codex.mjs",
     "test:ui": "playwright test",

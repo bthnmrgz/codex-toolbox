@@ -25,7 +25,7 @@ enum AutoStart {
         do {
             try FileManager.default.createDirectory(at:pauseFile.deletingLastPathComponent(),withIntermediateDirectories:true)
             try session.write(to:pauseFile,atomically:true,encoding:.utf8)
-        } catch { NSLog("Codex Toolbox: çıkış kaydedilemedi.") }
+        } catch { NSLog("Codex Usage: çıkış kaydedilemedi.") }
     }
     static func clearQuit() { try? FileManager.default.removeItem(at:pauseFile) }
     static func paused(_ session:String)->Bool {

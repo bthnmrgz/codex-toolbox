@@ -160,7 +160,7 @@ final class Palette: NSPanel {
         hasShadow = false
         isExcludedFromWindowsMenu = true
         isRestorable = false
-        title = key ? "Codex Toolbox" : "Codex Toolbox düğmesi"
+        title = key ? "Codex Usage" : "Codex Usage düğmesi"
     }
     override var canBecomeKey: Bool { acceptsKeys }
     override var canBecomeMain: Bool { false }
@@ -312,7 +312,7 @@ final class Launcher: NSView {
         let action = opened ? "Kullanımı kapat" : "Kullanımı aç"
         setAccessibilityLabel(action + ". " + counterSummary)
         let shortcut=shortcutHint.map { "\n"+$0 } ?? ""
-        toolTip = "Codex Toolbox · " + counterSummary + shortcut
+        toolTip = "Codex Usage · " + counterSummary + shortcut
         setAccessibilityHelp("Paneli açmak için tıkla. Taşımak için sürükle." + shortcut)
     }
     private var hovered = false {

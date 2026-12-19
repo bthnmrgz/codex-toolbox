@@ -35,11 +35,11 @@ function fixture(t) {
   t.after(()=>{desktop?.close();settings.close();db.close();rmSync(home,{recursive:true,force:true})});
   db.exec(`CREATE TABLE threads(id TEXT,source TEXT,thread_source TEXT,agent_path TEXT,
     creator_user_id TEXT,creator_account_id TEXT,rollout_path TEXT,updated_at INTEGER,archived INTEGER,model TEXT)`);
-  const insert=db.prepare("INSERT INTO threads VALUES(?,'vscode','user',?,?,?,?,?,0,'gpt-6.3-astra')");
-  function add(n,body,{user='demo',account='one',agent=null,updated=now-10+n}={}) {
+  const insert=db.prepare("INSERT INTO threads VALUES(?,'vscode','user',?,?,?,?,?,0,?)");
+  function add(n,body,{user='demo',account='one',agent=null,updated=now-10+n,model='gpt-6.3-astra'}={}) {
     const file=rollout(home,id(n));
     appendFileSync(file,body);
-    insert.run(id(n),agent,user,account,file,updated);
+    insert.run(id(n),agent,user,account,file,updated,model);
     return file;
   }
   settings.exec('CREATE TABLE settings(scope TEXT,key TEXT,value TEXT,PRIMARY KEY(scope,key))');
@@ -116,6 +116,33 @@ test('the estimate follows the selected chat and never exposes the account perce
   assert.equal(state().weekly,null);
 });
 
+test('Compare follows the selected model even when chats have identical weekly shares',t=>{
+  const {add,route,state}=fixture(t);
+  // Same weight on Astra and Sol. Split 10 points of growth evenly.
+  add(1,sample(30,now-200,[100]));
+  add(2,sample(40,now-100,[400]),{model:'gpt-6.2-sol'});
+  route(1);
+  const first=state().weekly.comparison;
+  assert.equal(first.model,'GPT-6.3 Astra');
+  assert.deepEqual(first.rows.find(row=>row.current),{plan:'Pro 500',percent:5,current:true});
+  assert.ok(first.rows[0].percent>130 && first.rows[0].percent<131);
+  route(2);
+  const second=state().weekly.comparison;
+  assert.equal(second.model,'GPT-6.2 Sol');
+  assert.ok(second.rows[0].percent>243 && second.rows[0].percent<244);
+  assert.deepEqual(state(1).weekly.comparison,first);
+});
+
+test('unsupported plans keep the chat share without any projected quotas',t=>{
+  const {add,route,state}=fixture(t);
+  const plan='business';
+  add(1,sample(5,now-200,[100],{plan})+sample(9,now-100,[200],{plan,last:[100]}));
+  route(1);
+  const {weekly}=state();
+  assert.equal(weekly.chatPercent,4);
+  assert.equal(weekly.comparison,null);
+});
+
 test('uncached input, cached input and output use separate rates without counting duplicate snapshots',t=>{
   const {add,route,state}=fixture(t);
   // Each chat contributes the same weight: 100 × 20, 2000 × 1, or 20 × 100.
@@ -168,6 +195,7 @@ test('a plan switch in an open chat replaces the estimate instead of carrying it
   const {weekly}=state();
   assert.equal(weekly.plan,'plus');
   assert.equal(weekly.chatPercent,3);
+  assert.deepEqual(weekly.comparison.rows.find(row=>row.current),{plan:'Plus',percent:3,current:true});
 });
 
 test('a mismatched rollout owner or missing account cannot supply a weekly percentage',t=>{

@@ -1,12 +1,12 @@
 {
-  "name": "codex-toolbox",
-  "version": "0.5.0",
+  "name": "codex-usage",
+  "version": "0.6.0",
   "description": "See this chat’s token usage, estimated Standard credits and share of your weekly quota.",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "Codex Toolbox",
+    "displayName": "Codex Usage",
     "shortDescription": "Chat usage and weekly quota",
-    "longDescription": "See cumulative input, cached input, output, estimated Standard credits and this chat’s share of your weekly quota. In supported chats, choose Explain usage to ask Codex what used the most tokens.",
+    "longDescription": "See cumulative input, cached input, output, estimated Standard credits and this chat’s share of your weekly quota. Compare estimated weekly shares across Plus and Pro plans. In supported chats, choose Explain usage to ask Codex what used the most tokens.",
     "category": "Productivity",
     "capabilities": ["Productivity"],
     "composerIcon": "./assets/toolbox.png",

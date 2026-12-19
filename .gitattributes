@@ -1,2 +1,2 @@
-plugins/codex-toolbox/dist/* linguist-generated=true -diff
+plugins/codex-usage/dist/* linguist-generated=true -diff
 *.png binary

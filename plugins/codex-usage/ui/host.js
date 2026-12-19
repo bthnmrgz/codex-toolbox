@@ -25,7 +25,7 @@ export async function connect(onState) {
 }
 
 export async function refresh() {
-  const result = await app.callServerTool({name:'toolbox_state',arguments:{}},{timeout:12000});
+  const result = await app.callServerTool({name:'usage_state',arguments:{}},{timeout:12000});
   if (result.isError || !result._meta?.toolbox) throw new Error('Usage unavailable');
   return result._meta.toolbox;
 }

@@ -1,4 +1,4 @@
-# Codex Toolbox
+# Codex Usage
 
 ## Mac counter
 
@@ -12,8 +12,9 @@ Use a 438 × 574 point panel at the default scale. Align the right edge with the
 - Open on Input. Use the same order for the tabs and arrow keys. Credits follows Input, then Files, Commands and Outputs.
 - Keep the chat name and weekly share visible above every view. Use tabular numerals, quiet separators, a single accent color and a clear focus state.
 - Explain overlapping counts near the data. Expand rows in place. Give search fields normal cursor movement.
-- Keep Explain usage in a fixed footer. Explain that it sends a question in the active chat. Show delivery issues in place, retain drafts and close the panel after a confirmed send.
-- Use Esc to return from the picker or close usage. Clicking away dismisses the panel.
+- Place Compare beside Explain usage in the fixed footer. Mark the current plan, show a consistent 0–100% bar scale and keep percentages above 100% legible. Identify the model, source and date.
+- Keep Explain usage separate from comparison. Explain that it sends a question in the active chat. Show delivery issues in place, retain drafts and close the panel after a confirmed send.
+- Use Esc to return from Compare or the picker, or close usage. Clicking away dismisses the panel.
 
 ## Codex plugin
 

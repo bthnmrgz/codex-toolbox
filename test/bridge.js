@@ -4,7 +4,7 @@ import { AppBridge, PostMessageTransport } from '@modelcontextprotocol/ext-apps/
 window.mount = async ({html,theme='light',messages='accepted'})=>{
   document.querySelector('iframe')?.remove();
   const frame=document.createElement('iframe');
-  frame.title='Codex Toolbox';
+  frame.title='Codex Usage';
   document.body.append(frame);
   const capabilities={serverTools:{}};
   if (messages) capabilities.message=messages==='images' ? {image:{}} : {text:{}};
@@ -22,7 +22,7 @@ window.mount = async ({html,theme='light',messages='accepted'})=>{
   bridge.oncalltool=({name,arguments:args})=>window.tool(name,args);
   bridge.oninitialized=async()=>{
     await bridge.sendToolInput({arguments:{}});
-    await bridge.sendToolResult(await window.tool('open_toolbox',{}));
+    await bridge.sendToolResult(await window.tool('open_usage',{}));
   };
   await bridge.connect(new PostMessageTransport(frame.contentWindow,frame.contentWindow));
   frame.srcdoc=html;

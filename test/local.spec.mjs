@@ -11,7 +11,7 @@ test('local usage panel requires its own origin and session key and locks the co
   const server=await startPanel({home,threadId});
   try {
     const {origin,hash}=new URL(server.url);
-    const post=(key,site=origin,args={},name='toolbox_state')=>fetch(origin+'/tool',{
+    const post=(key,site=origin,args={},name='usage_state')=>fetch(origin+'/tool',{
       method:'POST',headers:{Authorization:'Bearer '+key,Origin:site,'Content-Type':'application/json'},
       body:JSON.stringify({name,args})
     });

@@ -52,8 +52,21 @@ p {margin-top:.375rem;text-wrap:pretty}
 summary {width:fit-content;margin-top:.75rem;padding-block:3px}
 summary:hover {color:var(--ink)}
 details dl {font-size:.8125rem;margin-top:.5rem}
+#plans[hidden] {display:none}
+#plans {margin-top:.75rem;gap:.75rem}
+.plan {display:grid;grid-template-columns:1fr auto}
+.plan::before, .plan::after {
+  content:"";grid-area:2 / 1 / 3 / -1;height:4px;border-radius:4px;background:var(--rule)
+}
+.plan::after {width:var(--portion);background:var(--muted)}
+.plan.current::after {background:var(--accent)}
+.plan.current dt, .plan.current dd {color:var(--ink);font-weight:600}
+.plan small {font-size:.75rem;font-weight:500;padding:1px 7px;border-radius:99px;background:var(--rule)}
+#source {margin-top:.75rem;font-size:.75rem}
 footer {padding-top:.9rem;font-size:.75rem}
 @media (prefers-reduced-motion:no-preference) {
+  details[open] .comparison {animation:appear 100ms ease-out}
+  @keyframes appear {from {opacity:0;transform:translateY(-2px)}}
   #portion {transition:width 180ms ease-out}
   button {transition:background-color 90ms ease-out}
   #refresh:disabled svg {animation:spin 900ms linear infinite}

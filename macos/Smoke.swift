@@ -128,7 +128,7 @@ extension Controller {
         let shares:[(Double,String)]=[(0,"≈%0"),(0.002,"<%0,1"),(0.1,"≈%0,1"),(2.38,"≈%2,4"),
                                       (4,"≈%4"),(99.89,"≈%99,9"),(100,"≈%100")]
         for (percent,label) in shares {
-            let weekly=WeeklyQuota(chatPercent:percent,resetsAt:now+3600,measuredAt:now,plan:"promax")
+            let weekly=WeeklyQuota(chatPercent:percent,resetsAt:now+3600,measuredAt:now,plan:"promax",comparison:nil)
             launcher.updateCounter(sampleUsage(124563),chatName:"Yeni",chatID:"c",weekly:weekly)
             launcher.layoutSubtreeIfNeeded()
             expect(weekly.chatText==label && weekly.planLabel=="Pro Max" &&
@@ -414,7 +414,26 @@ extension Controller {
                         "button uses only aggregate counts for the current chat")
             throw UsageChatIssue.draft
         }
-        await clickDetail(192,547)
+        await clickDetail(110,547)
+        expect(library.screen == .compare && attempts==0 && panel.isVisible,
+               "Compare opens without sending a question")
+        let report=library.weekly?.comparison
+        expect(report?.model=="GPT-6.3 Astra" && report?.rows.count==4 &&
+               report?.rows.filter({$0.current}).count==1 && report?.rows.last?.plan=="Pro 500" &&
+               report?.rows.last?.percent==library.weekly?.chatPercent && (report?.rows.first?.percent ?? 0)>100,
+               "Compare uses this chat’s weekly share for the detected plan")
+        expect(PlanComparison.label(0.001)=="<0.01%" && PlanComparison.label(136.47)=="136.47%",
+               "small shares stay visible and over-limit shares are not clipped")
+        capture(panel.contentView!,name:"compare")
+        expect(!handleMenuKey(key(kVK_RightArrow)) && library.tab == .input,
+               "arrow keys do not switch hidden tabs during comparison")
+        expect(handleMenuKey(key(kVK_Escape)) && library.screen == .usage && panel.isVisible,
+               "escape returns to the same view")
+        await settle()
+        await clickDetail(110,547)
+        await clickDetail(25,22)
+        expect(library.screen == .usage && attempts==0,"back from comparison does not send a question")
+        await clickDetail(318,547)
         expect(panel.isVisible && attempts==1 && library.askIssue == .draft && !library.asking,
                "Explain usage handles a protected draft inline")
         capture(panel.contentView!,name:"explain-draft")
@@ -570,6 +589,8 @@ extension Controller {
         _ = launcher.accessibilityPerformPress()
         await waitFor { self.library.credits?.total==0.1809875 }
         expect(panel.isVisible && library.credits?.total==0.1809875,"opened details follow the new chat")
+        library.comparePlans()
+        expect(library.weekly?.comparison?.model=="GPT-6.2 Sol","Compare opens on the active chat’s model")
         try! empty.write(to:state,options:.atomic)
         await waitFor { self.library.chat == nil }
         expect(library.usage == nil && launcher.counterText=="Kullanım" && launcher.weekly==nil,
@@ -578,12 +599,18 @@ extension Controller {
                "empty route clears earlier chat details")
         try! initial.write(to:state,options:.atomic)
         await waitFor { self.launcher.counterText=="148.263 token" }
+        expect(library.screen == .compare && library.weekly?.comparison?.model=="GPT-6.3 Astra",
+               "Compare follows a change of chat and model")
+        library.back()
+        await settle()
         expect(library.chat?.id == original && library.screen == .usage && panel.isVisible,
                "switching back keeps usage open for the selected chat")
     }
 
     private func checkDragging() async {
-        let guide=screen!.visibleFrame
+        // Presets use followWindow's fallback display, which can differ from
+        // the former launcher display when the main window changes monitors.
+        let guide=(NSScreen.main ?? screen!).visibleFrame
         moveLeft()
         expect(abs(button.frame.minX-guide.minX-178)<=1 && !button.frame.intersects(panel.frame),"upper left preset")
         moveRight()
@@ -658,6 +685,13 @@ extension Controller {
         toggleCompact()
         await settle()
         capture(panel.contentView!,name:"dark")
+        library.comparePlans()
+        await settle()
+        expect(library.weekly?.comparison?.model=="GPT-6.2 Sol","Compare follows the pinned chat’s model")
+        capture(panel.contentView!,name:"compare-dark")
+        library.back()
+        await settle()
+        expect(library.screen == .usage,"back leaves comparison")
         capture(launcher,name:"compact")
         expect(launcher.iconOnly && launcher.digits.isHidden && library.weekly != nil &&
                launcher.toolTip?.contains(library.weekly?.summary ?? "")==true,

@@ -4,13 +4,13 @@ import { mkdtempSync, rmSync, appendFileSync, writeFileSync, renameSync, symlink
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
-import { usageReader } from '../plugins/codex-toolbox/server/usage.mjs';
+import { usageReader } from '../plugins/codex-usage/server/usage.mjs';
 import { rollout,record } from './fixtures.mjs';
 
 const id='01a12345-6789-7abc-9abc-111111111111';
 const other='01a12345-6789-7abc-9abc-222222222222';
 function setup(t) {
-  const home=mkdtempSync(join(tmpdir(),'codex-toolbox-tests-'));
+  const home=mkdtempSync(join(tmpdir(),'codex-usage-tests-'));
   t.after(()=>rmSync(home,{recursive:true,force:true}));
   return {home,read:usageReader(home)};
 }

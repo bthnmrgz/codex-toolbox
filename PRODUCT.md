@@ -1,4 +1,4 @@
-# Codex Toolbox
+# Codex Usage
 
 A companion for people who want to understand how much a Codex chat uses and why.
 
@@ -11,6 +11,7 @@ The Mac counter beside Share shows the cumulative chat total and an estimate of 
 - Add cumulative input and output to obtain the chat total. Count cached input once. A context reset only affects the latest request.
 - Attribute each request’s full input to the action that preceded it. Distinguish this from the size of recorded file and command text.
 - Estimate this chat’s share from changes in the same account’s weekly quota and weighted activity during that period. Never fill a missing chat share with account-wide usage.
+- Compare this chat’s share across supported plans using the recorded model and bundled, unofficial capacity ratios. Keep projections above 100% visible.
 - Use complete model and token records for standard credit estimates. Hide estimates that cannot be reconciled.
 - Treat missing data and measured zero as separate states. Discard the previous chat’s details on a switch.
 

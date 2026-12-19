@@ -16,11 +16,37 @@ function status(message) {
   if (message) {
     hasQuestion=false;
     $('feedback').textContent='';
+    showComparison(null);
   }
   showAction();
   $('metrics').hidden=!!message;
   $('status').textContent=message;
   $('status').hidden=!message;
+}
+
+function showComparison(weekly) {
+  const {model,rows}=weekly?.comparison ?? {};
+  const available=!!model && Array.isArray(rows) && rows.length>0
+    && rows.every(row=>row?.plan && Number.isFinite(row.percent) && row.percent>=0)
+    && rows.filter(row=>row.current).length===1;
+  $('plans').hidden=$('source').hidden=!available;
+  $('plans').replaceChildren();
+  if (!available) {
+    $('comparison-note').textContent=weekly
+      ? 'No comparison available for this plan or model.'
+      : 'Compare plans once this chat has a weekly estimate.';
+    return;
+  }
+  $('comparison-note').textContent='This chat’s weekly share by plan · Unofficial estimates based on '+model+'.';
+  for (const {plan,percent,current} of rows) {
+    const row=$('plan-row').content.firstElementChild.cloneNode(true);
+    row.querySelector('span').textContent=plan;
+    row.querySelector('dd').textContent=estimate(percent)+'%';
+    if (current) row.classList.add('current');
+    else row.querySelector('small').remove();
+    row.style.setProperty('--portion',Math.min(percent,100)+'%');
+    $('plans').append(row);
+  }
 }
 
 function show({thread:id,usage,weekly,credits,question}) {
@@ -38,10 +64,13 @@ function show({thread:id,usage,weekly,credits,question}) {
   $('portion').parentElement.hidden=cached==null || !input;
   $('portion').style.width=(input && cached!=null ? 100*(1-cached/input) : 0)+'%';
 
+  if (!Number.isFinite(weekly?.chatPercent) || weekly.chatPercent<0) weekly=null;
   $('weekly').textContent=weekly ? estimate(weekly.chatPercent)+'%' : '—';
+  const reset=new Date(weekly?.resetsAt*1000);
   $('quota-note').textContent=weekly
-    ? 'Estimate for this chat · Resets '+stamp.format(weekly.resetsAt*1000)
+    ? 'Estimate for this chat'+(Number.isFinite(reset.getTime()) ? ' · Resets '+stamp.format(reset) : '')
     : 'Waiting for enough local data to estimate this chat’s share.';
+  showComparison(weekly);
   $('credits').textContent=credits ? estimate(credits.total) : '—';
   $('cost-note').textContent=credits
     ? 'Based on Standard rates. Actual charges may vary.'

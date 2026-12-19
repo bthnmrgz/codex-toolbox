@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "codex_toolbox": {
+    "codex_usage": {
       "command": "node",
       "args": ["./dist/main.mjs"],
       "cwd": ".",

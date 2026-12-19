@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {closeSync,constants,fstatSync,lstatSync,openSync,readSync,readdirSync,realpathSync} from 'node:fs';
 import {basename,isAbsolute,join,relative,resolve,sep} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
-import {threadKey} from '../plugins/codex-toolbox/server/usage.mjs';
+import {threadKey} from '../plugins/codex-usage/server/usage.mjs';
 
 const maxEvent=128*1024;
 const maxHeader=1024*1024;

@@ -7,7 +7,7 @@ import {once} from 'node:events';
 import {build} from 'esbuild';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
-import {threadKey} from '../plugins/codex-toolbox/server/usage.mjs';
+import {threadKey} from '../plugins/codex-usage/server/usage.mjs';
 
 // Optional read-only local view for a Codex window that has not reloaded the plugin yet.
 export async function startPanel({home,threadId}) {
@@ -17,12 +17,12 @@ export async function startPanel({home,threadId}) {
   const bundle=await build({entryPoints:[fileURLToPath(new URL('local-host.js',import.meta.url))],
     format:'esm',bundle:true,platform:'browser',minify:true,write:false});
   const transport=new StdioClientTransport({command:process.execPath,
-    args:[fileURLToPath(new URL('../plugins/codex-toolbox/dist/main.mjs',import.meta.url))],
+    args:[fileURLToPath(new URL('../plugins/codex-usage/dist/main.mjs',import.meta.url))],
     env:{HOME:homedir(),CODEX_HOME:home}});
   await client.connect(transport);
   const {resources}=await client.listResources();
   const {contents}=await client.readResource({uri:resources[0].uri});
-  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Codex Toolbox · Chat usage</title><style>body{margin:0}iframe{display:block;width:100%;height:100dvh;border:0}</style></head><body><iframe title="Chat usage"></iframe><script type="module" src="/host.js"></script></body></html>';
+  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Codex Usage · Chat usage</title><style>body{margin:0}iframe{display:block;width:100%;height:100dvh;border:0}</style></head><body><iframe title="Chat usage"></iframe><script type="module" src="/host.js"></script></body></html>';
   const server=createServer(async(req,res)=>{
     const respond=(status,body='',type='text/plain')=>{
       res.writeHead(status,{
@@ -50,7 +50,7 @@ export async function startPanel({home,threadId}) {
         if(raw.length>1024) return respond(413);
       }
       const {name,args}=JSON.parse(raw);
-      if (name!=='toolbox_state') return respond(400);
+      if (name!=='usage_state') return respond(400);
       const data=await client.callTool({name,arguments:args,_meta:threadId?{threadId}:{}});
       respond(200,JSON.stringify(data),'application/json');
     } catch {respond(400)}

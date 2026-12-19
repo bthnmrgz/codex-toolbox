@@ -2,7 +2,7 @@ import {closeSync,constants,openSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {basename,isAbsolute,normalize,resolve} from 'node:path';
 import {countTokens} from 'gpt-tokenizer/encoding/o200k_base';
-import {resolveFile,threadKey} from '../plugins/codex-toolbox/server/usage.mjs';
+import {resolveFile,threadKey} from '../plugins/codex-usage/server/usage.mjs';
 import {matchesScope,scanRollout} from './history.mjs';
 
 const literal={disallowedSpecial:new Set()};

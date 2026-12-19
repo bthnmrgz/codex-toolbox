@@ -15,8 +15,8 @@ async function setup(t) {
   const client=new Client({name:'toolbox-test',version:'1.0.0'});
   t.after(async()=>{await client.close();rmSync(home,{recursive:true,force:true})});
   await client.connect(new StdioClientTransport({command:process.execPath,
-    args:[resolve('plugins/codex-toolbox/dist/main.mjs')],env:{CODEX_HOME:home,HOME:home}}));
-  const call=(meta,args={})=>client.callTool({name:'toolbox_state',arguments:args,_meta:meta});
+    args:[resolve('plugins/codex-usage/dist/main.mjs')],env:{CODEX_HOME:home,HOME:home}}));
+  const call=(meta,args={})=>client.callTool({name:'usage_state',arguments:args,_meta:meta});
   return {client,home,call};
 }
 
@@ -24,7 +24,7 @@ test('only read-only tools and aggregate metrics are available to the host',asyn
   const {client,home,call}=await setup(t);
   rollout(home,threadId,1500);
   const {tools}=await client.listTools();
-  assert.deepEqual(tools.map(t=>t.name).sort(),['open_toolbox','open_toolbox_file','toolbox_state']);
+  assert.deepEqual(tools.map(t=>t.name).sort(),['open_usage','open_usage_file','usage_state']);
   assert.ok(tools.every(t=>t.annotations.readOnlyHint && !t.annotations.openWorldHint));
   await assert.rejects(call({},{threadId}),/Unexpected arguments/);
   for (const meta of [{},{threadId:'bad'}]) {
@@ -74,6 +74,9 @@ test('the panel reports Standard credits and this chat’s quota share without e
   const {weekly,credits,usage,question}=result._meta.toolbox;
   assert.equal(weekly.chatPercent,3);
   assert.equal(weekly.resetsAt,resetsAt);
+  assert.equal(weekly.comparison.model,'GPT-6.3 Astra');
+  assert.deepEqual(weekly.comparison.rows.find(row=>row.current),{plan:'Pro 200',percent:3,current:true});
+  assert.ok(weekly.comparison.rows[0].percent>33 && weekly.comparison.rows[0].percent<34);
   assert.equal(credits.total,12);
   assert.deepEqual(usage.total,{input:240000,cached:200000,output:2000});
   assert.match(question,/Toplam girdi 240000/);

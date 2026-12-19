@@ -50,6 +50,7 @@ struct WeeklyQuota: Decodable, Equatable {
     let chatPercent:Double
     let resetsAt, measuredAt:Int
     let plan:String?
+    let comparison:PlanComparison?
 }
 
 struct Reply: Decodable {
@@ -139,7 +140,7 @@ final class Helper {
     func shutdown() { queue.async { self.disconnect() } }
 }
 
-enum Screen { case usage, chats }
+enum Screen { case usage, chats, compare }
 
 // Subscribe only to the desktop settings file and its optional SQLite write log.
 // A replacement changes the inode, so reattach after the old file goes away.
@@ -520,8 +521,14 @@ enum Screen { case usage, chats }
         cancelSearch()
     }
 
+    func comparePlans() {
+        guard detailsVisible,screen == .usage,!asking else {return}
+        screen = .compare
+    }
+
     func back() {
-        if screen == .chats { openUsage() }
+        if screen == .compare { screen = .usage }
+        else if screen == .chats { openUsage() }
         else { closePanel() }
     }
 

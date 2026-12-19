@@ -71,7 +71,7 @@ import AppKit
             DispatchQueue.main.async {
                 guard let self else {return}
                 self.opening=false
-                if error != nil {NSLog("Codex Toolbox açılamadı. Yeniden denenecek.")}
+                if error != nil {NSLog("Codex Usage açılamadı. Yeniden denenecek.")}
                 self.check()
             }
         }

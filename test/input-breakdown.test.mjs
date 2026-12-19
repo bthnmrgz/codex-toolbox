@@ -6,7 +6,7 @@ import {appendFileSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {rollout,record} from './fixtures.mjs';
-import {usageReader} from '../plugins/codex-toolbox/server/usage.mjs';
+import {usageReader} from '../plugins/codex-usage/server/usage.mjs';
 import {inputBreakdownReader} from '../macos/input-breakdown.mjs';
 
 const id='01a12345-6789-7abc-9abc-111111111111';

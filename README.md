@@ -1,17 +1,17 @@
-# Codex Toolbox
+# Codex Usage
 
 See how many tokens a Codex chat has used, how much of your weekly quota it may account for, and which files and commands contributed to that usage.
 
 The Mac app puts a counter beside **Share**. It follows the active local chat and opens directly to **Token usage**. The optional Codex plugin shows a compact summary for the current chat.
 
-[Install](#install) · [How the numbers work](#how-the-numbers-work) · [Local data](#local-data) · [Türkçe](README.tr.md)
+[Install](#install) · [Compare plans](#compare-plans) · [How the numbers work](#how-the-numbers-work) · [Local data](#local-data) · [Türkçe](README.tr.md)
 
 <p>
   <img src="docs/mac-haftalik.png" width="365" alt="Chat total, weekly share and a breakdown of input by activity">
-  <img src="docs/mac-files-dark.png" width="365" alt="Files read in another chat with read counts and estimated tokens in dark mode">
+  <img src="docs/mac-compare.png" width="365" alt="The same sample chat on Plus, Pro 100, Pro 200 and Pro 500, with the current plan marked">
 </p>
 
-Screenshots use sample data. Codex Toolbox is an independent project unaffiliated with OpenAI.
+Screenshots use sample data. Codex Usage is an independent project unaffiliated with OpenAI.
 
 ## Use the counter
 
@@ -19,6 +19,14 @@ Screenshots use sample data. Codex Toolbox is an independent project unaffiliate
 - Switch views with **←** and **→**. Use **Esc** to go back or close the panel. Clicking outside also closes it.
 - To track a specific chat, use the chat icon at the top left. Choose **Follow the active chat** to resume automatic tracking. Restarting also restores automatic tracking.
 - Right-click the counter for positioning, appearance and startup options. Native settings are in Turkish. Usage views are in English.
+
+## Compare plans
+
+Select **Compare** at the bottom of the Mac panel or under the weekly estimate in the plugin. Each row estimates how much of that plan’s weekly allowance the selected chat would use. **Current** marks your plan. A result of **125%** means this work would exceed one weekly allowance by a quarter. Opening Compare sends nothing to the chat.
+
+The calculation starts with this chat’s estimated share in the current quota period. It multiplies that share by the ratio of the current plan’s capacity to the target plan’s capacity for the same model. If the target plan has twice the capacity, a 6% share becomes 3%.
+
+[OpenAI’s plan comparison](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers) gives no exact weekly conversion ratios. We use a bundled [ModelDial snapshot](https://modeldial.com/en/subscriptions/codex?currency=USD&period=month&provider=OpenAI&view=catalog) from December 2026, which includes measured and extrapolated values. These are unofficial estimates. The projection uses the model recorded for this chat, even if earlier turns used other models. Changes in rates, limits or speed can affect results. Compare stays unavailable when local evidence or a comparable plan or model is missing.
 
 ## Ask about this chat
 
@@ -55,7 +63,7 @@ Use macOS 14 or later, Codex desktop, Node.js 22.13 or later, a recent Xcode too
 ```sh
 npm ci --ignore-scripts
 npm run build:mac
-open "macos/build/Codex Toolbox.app"
+open "macos/build/Codex Usage.app"
 ```
 
 Keep the app at a stable path. With Accessibility access, the app locates the Share button precisely. Without it, usage tracking still works, the position is estimated from window bounds and sending a question is unavailable. You can drag the counter to adjust its position.
@@ -68,10 +76,10 @@ The bundled plugin requires Node.js 22.13 or later and a Codex installation that
 
 ```sh
 codex plugin marketplace add "$PWD"
-codex plugin add codex-toolbox@codex-toolbox-local
+codex plugin add codex-usage@codex-usage-local
 ```
 
-Reopen Codex to refresh loaded tools. Where supported, open **Codex Toolbox** in the side panel or open [Usage.codextoolbox](Usage.codextoolbox). The plugin shows token totals, estimated credits and weekly share. The floating counter and detailed activity views are in the Mac app.
+Reopen Codex to refresh loaded tools. Where supported, open **Codex Usage** in the side panel or open [Usage.codexusage](Usage.codexusage). The plugin shows token totals, estimated credits, weekly share and plan comparisons. The floating counter and detailed activity views are in the Mac app.
 
 ## Local data
 
@@ -82,4 +90,4 @@ Reopen Codex to refresh loaded tools. Where supported, open **Codex Toolbox** in
 
 ## Development
 
-After installing dependencies, run `npm run build` to rebuild the plugin and `npm test` for the automated checks. See [additional tests](README.tr.md#testler) and [dependency notices](plugins/codex-toolbox/dist/THIRD-PARTY-NOTICES.txt).
+After installing dependencies, run `npm run build` to rebuild the plugin and `npm test` for the automated checks. See [additional tests](README.tr.md#testler) and [dependency notices](plugins/codex-usage/dist/THIRD-PARTY-NOTICES.txt).

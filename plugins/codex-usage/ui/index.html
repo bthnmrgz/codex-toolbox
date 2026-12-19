@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Codex Toolbox · Chat usage</title>
+  <title>Codex Usage · Chat usage</title>
   <style>/* PANEL_STYLES */</style>
 </head>
 <body>
@@ -40,6 +40,20 @@
       <section aria-labelledby="share">
         <div class="row"><h2 id="share">Share of weekly quota</h2><b id="weekly"></b></div>
         <p id="quota-note"></p>
+        <details id="compare">
+          <summary>Compare</summary>
+          <div class="comparison">
+            <p id="comparison-note"></p>
+            <dl id="plans" aria-label="This chat’s weekly share by plan" hidden></dl>
+            <template id="plan-row">
+              <div class="plan">
+                <dt><span></span><small>Current</small></dt>
+                <dd></dd>
+              </div>
+            </template>
+            <p id="source" hidden>ModelDial · Dec 2026</p>
+          </div>
+        </details>
       </section>
       <section aria-labelledby="cost">
         <div class="row"><h2 id="cost">Estimated credits</h2><b id="credits"></b></div>
