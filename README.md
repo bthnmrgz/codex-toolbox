@@ -1,13 +1,13 @@
 # Codex Usage
 
-See how many tokens a Codex chat has used, how much of your weekly quota it may account for, and which files and commands contributed to that usage.
+See how many credits a Codex chat may have used and compare its share of the weekly allowance across plans.
 
-The Mac app puts a counter beside **Share**. It follows the active local chat and opens directly to **Token usage**. The optional Codex plugin shows a compact summary for the current chat.
+The Mac app puts a token counter beside **Share**. It follows the active local chat and opens to **Credits**, with **Compare** one tab away. The optional Codex plugin shows a compact summary for the current chat.
 
 [Install](#install) · [Compare plans](#compare-plans) · [How the numbers work](#how-the-numbers-work) · [Local data](#local-data) · [Türkçe](README.tr.md)
 
 <p>
-  <img src="docs/mac-haftalik.png" width="365" alt="Chat total, weekly share and a breakdown of input by activity">
+  <img src="docs/mac-credits.png" width="365" alt="Estimated credits for new context, reused context and model replies">
   <img src="docs/mac-compare.png" width="365" alt="The same sample chat on Plus, Pro 100, Pro 200 and Pro 500, with the current plan marked">
 </p>
 
@@ -16,13 +16,14 @@ Screenshots use sample data. Codex Usage is an independent project unaffiliated 
 ## Use the counter
 
 - Click the counter or press **⌥⌘P** with Codex in front. Hover over it for exact counts and the weekly reset time.
-- Switch views with **←** and **→**. Use **Esc** to go back or close the panel. Clicking outside also closes it.
-- To track a specific chat, use the chat icon at the top left. Choose **Follow the active chat** to resume automatic tracking. Restarting also restores automatic tracking.
+- In **Credits**, click **Standard rates** beside the model name to see token counts and rates. Open **Advanced** for input, files, commands and outputs.
+- Click the chat title to track a specific chat. Choose **Follow the active chat** to resume automatic tracking. Restarting also restores automatic tracking.
+- Switch visible tabs with **←** and **→**. Press **Esc** to return from Advanced or the chat picker. On the main panel, press **Esc** or click outside to close it.
 - Right-click the counter for positioning, appearance and startup options. Native settings are in Turkish. Usage views are in English.
 
 ## Compare plans
 
-Select **Compare** at the bottom of the Mac panel or under the weekly estimate in the plugin. Each row estimates how much of that plan’s weekly allowance the selected chat would use. **Current** marks your plan. A result of **125%** means this work would exceed one weekly allowance by a quarter. Opening Compare sends nothing to the chat.
+Select **Compare** next to **Credits** on the Mac or under the weekly estimate in the plugin. Each row estimates how much of that plan’s weekly allowance the selected chat would use. Your plan is marked, and the Mac panel keeps the credit estimate visible at the top. A result of **125%** means this work would exceed one weekly allowance by a quarter. Opening Compare sends nothing to the chat.
 
 The calculation starts with this chat’s estimated share in the current quota period. It multiplies that share by the ratio of the current plan’s capacity to the target plan’s capacity for the same model. If the target plan has twice the capacity, a 6% share becomes 3%.
 
@@ -38,14 +39,15 @@ The optional plugin shows the same button when the host supports chat messages. 
 
 ## How the numbers work
 
+The **Credits** tab estimates the cost of new context (uncached input), reused context (cached input) and model replies (output) at standard rates. Plan coverage, speed and pricing changes can affect actual charges.
+
 **Chat total** adds cumulative input and model output. Context compaction can shrink the latest request while the chat total stays intact. Cached tokens are part of input and count once.
 
 **Weekly share** estimates how much of your weekly allowance this chat used. The app compares local usage records from the same account and quota period, weighting activity by model and token type. For example, if recorded usage increases by 6 percentage points and this chat accounts for half the weighted activity, its estimated share is 3%. Missing activity on other devices can affect the estimate. The percentage stays unavailable until there is enough evidence.
 
-| View | What to look for |
+| Advanced tab | What to look for |
 | --- | --- |
 | [Input](docs/mac-girdi.png) | See cached and uncached tokens. Expand an activity or [turn](docs/mac-turlar.png) to inspect the full requests that followed it, including prior context. |
-| [Credits](docs/mac-credits.png) | Compare the estimated cost of uncached input, cached input and model output at the standard rates bundled with the app. Plan coverage, speed and pricing changes can affect actual charges. |
 | [Files](docs/mac-files.png) | Check read counts and estimated tokens for recorded file text. Shared reads appear in each file’s count and contribute tokens only once under Outputs. |
 | [Commands](docs/mac-commands.png) | Review estimated tokens in commands, grouped by program. Arguments stay hidden. |
 | [Outputs](docs/mac-outputs.png) | Match results to commands by run number. Results already include file text. |

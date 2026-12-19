@@ -328,11 +328,11 @@ extension Controller {
         expect(panel.isVisible && launcher.opened,"menu accepts clicks before its entrance ends")
         await waitFor { self.library.loaded || self.library.error != nil }
         await settle()
-        expect(panel.isVisible && library.screen == .usage && library.tab == .input &&
-               library.usage?.last.input==8420,"one click opens usage for the active chat")
+        expect(panel.isVisible && library.screen == .usage && library.overview == .credits &&
+               library.usage?.last.input==8420,"one click opens Credits for the active chat")
         expect(abs(panel.frame.maxX-button.frame.maxX)<=1 && abs(panel.frame.maxY-button.frame.minY+7)<=1,
                "dropdown follows the top launcher")
-        expect(panel.frame.size==NSSize(width:438,height:574),"usage fits the full size panel")
+        expect(panel.frame.size==NSSize(width:392,height:400),"overview fits the compact panel")
         capture(launcher,name:"launcher-open")
         await waitFor { !self.library.loadingBreakdown && !self.library.loadingSources }
         await settle()
@@ -351,6 +351,7 @@ extension Controller {
             expect(rows.count==3 && rows.reduce(0){$0+$1.amount}==cold,"uncached input can be compared by turn")
         }
         expect(library.sources==nil && !library.loadingSources,"input and credits skip the command output scan")
+        library.openAdvanced()
         library.tab = .files
         await waitFor { !self.library.loadingSources }
         expect(library.sources?.files.count==3,"three distinct files observed")
@@ -375,13 +376,17 @@ extension Controller {
         expect(library.credits?.total==5.1329 && library.credits?.uncached==4.21 &&
                library.credits?.cached==0.7999 && library.credits?.output==0.123,
                "credit estimate splits actual chat tokens into three non-overlapping costs")
-        library.tab = .input
+        expect(handleMenuKey(key(kVK_RightArrow)) && library.tab == .commands,"arrows switch Advanced tabs")
+        expect(handleMenuKey(key(kVK_Escape)) && library.overview == .credits && library.screen == .usage &&
+               library.sources==nil,"Escape leaves Advanced and releases file details")
         await settle()
         checkMenuSurface(dark:false)
-        expect(handleMenuKey(key(kVK_RightArrow)) && library.tab == .credits,"arrow switches usage views")
-        expect(!handleMenuKey(key(kVK_LeftArrow,flags:.command)) && library.tab == .credits,
+        capture(panel.contentView!,name:"credits")
+        expect(handleMenuKey(key(kVK_RightArrow)) && library.overview == .compare,"Right opens Compare")
+        expect(!handleMenuKey(key(kVK_LeftArrow,flags:.command)) && library.overview == .compare,
                "modified keys stay in the responder chain")
-        expect(handleMenuKey(key(kVK_LeftArrow)) && library.tab == .input,"back to input")
+        expect(handleMenuKey(key(kVK_LeftArrow)) && library.overview == .credits,"Left returns to Credits")
+        await settle()
         // Synthetic mouse events stay inside this fixture window. Never move
         // the system pointer or send a click to the real Codex application.
         // Restore the non-key test window before running unrelated focus tests.
@@ -414,8 +419,11 @@ extension Controller {
                         "button uses only aggregate counts for the current chat")
             throw UsageChatIssue.draft
         }
-        await clickDetail(110,547)
-        expect(library.screen == .compare && attempts==0 && panel.isVisible,
+        await clickDetail(120,324)
+        capture(panel.contentView!,name:"rates")
+        await clickDetail(120,324)
+        await clickDetail(286,96)
+        expect(library.screen == .usage && library.overview == .compare && attempts==0 && panel.isVisible,
                "Compare opens without sending a question")
         let report=library.weekly?.comparison
         expect(report?.model=="GPT-6.3 Astra" && report?.rows.count==4 &&
@@ -425,15 +433,20 @@ extension Controller {
         expect(PlanComparison.label(0.001)=="<0.01%" && PlanComparison.label(136.47)=="136.47%",
                "small shares stay visible and over-limit shares are not clipped")
         capture(panel.contentView!,name:"compare")
-        expect(!handleMenuKey(key(kVK_RightArrow)) && library.tab == .input,
-               "arrow keys do not switch hidden tabs during comparison")
-        expect(handleMenuKey(key(kVK_Escape)) && library.screen == .usage && panel.isVisible,
-               "escape returns to the same view")
-        await settle()
-        await clickDetail(110,547)
+        await clickDetail(318,143)
+        capture(panel.contentView!,name:"compare-info")
+        await clickDetail(74,370)
+        expect(library.screen == .advanced && library.tab == .input &&
+               panel.frame.size==NSSize(width:438,height:574),"Advanced opens the larger input view")
+        expect(!library.loadingSources && library.sources==nil,"Advanced starts without loading command outputs")
+        expect(handleMenuKey(key(kVK_LeftArrow)) && library.tab == .outputs,"Left wraps within Advanced")
+        expect(handleMenuKey(key(kVK_RightArrow)) && library.tab == .input,"Right wraps within Advanced")
         await clickDetail(25,22)
-        expect(library.screen == .usage && attempts==0,"back from comparison does not send a question")
-        await clickDetail(318,547)
+        expect(library.screen == .usage && library.overview == .compare && attempts==0 &&
+               panel.frame.size==NSSize(width:392,height:400),"back from Advanced keeps Compare selected")
+        await clickDetail(110,96)
+        expect(library.overview == .credits && attempts==0,"Credits tab does not send a question")
+        await clickDetail(302,370)
         expect(panel.isVisible && attempts==1 && library.askIssue == .draft && !library.asking,
                "Explain usage handles a protected draft inline")
         capture(panel.contentView!,name:"explain-draft")
@@ -455,14 +468,15 @@ extension Controller {
         await waitFor { self.library.question != nil }
         library.sendQuestion=nil
         await settle()
-        await clickDetail(220,65)
+        await clickDetail(74,370)
+        await clickDetail(166,65)
         await waitFor { !self.library.loadingSources }
         await settle()
         expect(library.tab == .files,"files tab opens")
         capture(panel.contentView!,name:"source-files")
         await clickDetail(72,279)
         capture(panel.contentView!,name:"source-expanded")
-        await clickDetail(304,65)
+        await clickDetail(269,65)
         expect(library.tab == .commands,"commands tab opens")
         await clickDetail(71,318)
         capture(panel.contentView!,name:"source-commands")
@@ -470,9 +484,6 @@ extension Controller {
         expect(library.tab == .outputs,"outputs tab opens")
         await clickDetail(72,279)
         capture(panel.contentView!,name:"source-outputs")
-        await clickDetail(344,22)
-        capture(panel.contentView!,name:"credits")
-        expect(library.tab == .credits,"header opens credit estimate")
         await clickDetail(53,65)
         expect(library.tab == .input,"input tab opens")
         capture(panel.contentView!,name:"weekly-light")
@@ -482,13 +493,15 @@ extension Controller {
         await clickDetail(178,183)
         await clickDetail(111,275)
         capture(panel.contentView!,name:"input-turns")
+        await clickDetail(25,22)
+        expect(library.screen == .usage && library.overview == .credits,"back from Advanced returns to Credits")
+        await clickDetail(92,25)
         if panel.isKeyWindow {
             panel.orderOut(nil)
             panel.orderFrontRegardless()
         }
         panel.delegate=self
-        library.openChats()
-        expect(library.screen == .chats && library.sources==nil,"picker releases the usage data")
+        expect(library.screen == .chats && library.sources==nil,"chat title opens picker and releases the usage data")
         expect(handleMenuKey(key(kVK_Escape)) && library.screen == .usage && panel.isVisible,
                "escape returns from the chat picker")
         expect(handleMenuKey(key(kVK_Escape)) && !panel.isVisible,"escape closes usage")
@@ -589,7 +602,7 @@ extension Controller {
         _ = launcher.accessibilityPerformPress()
         await waitFor { self.library.credits?.total==0.1809875 }
         expect(panel.isVisible && library.credits?.total==0.1809875,"opened details follow the new chat")
-        library.comparePlans()
+        library.overview = .compare
         expect(library.weekly?.comparison?.model=="GPT-6.2 Sol","Compare opens on the active chat’s model")
         try! empty.write(to:state,options:.atomic)
         await waitFor { self.library.chat == nil }
@@ -599,9 +612,9 @@ extension Controller {
                "empty route clears earlier chat details")
         try! initial.write(to:state,options:.atomic)
         await waitFor { self.launcher.counterText=="148.263 token" }
-        expect(library.screen == .compare && library.weekly?.comparison?.model=="GPT-6.3 Astra",
+        expect(library.screen == .usage && library.overview == .compare && library.weekly?.comparison?.model=="GPT-6.3 Astra",
                "Compare follows a change of chat and model")
-        library.back()
+        library.overview = .credits
         await settle()
         expect(library.chat?.id == original && library.screen == .usage && panel.isVisible,
                "switching back keeps usage open for the selected chat")
@@ -667,6 +680,7 @@ extension Controller {
         library.openUsage()
         await waitFor { !self.library.loadingBreakdown }
         expect(library.breakdown?.turns.first?.calls.first?.input==505,"pinned input breakdown belongs to the selected chat")
+        library.openAdvanced()
         library.tab = .files
         await waitFor { !self.library.loadingSources }
         expect(library.sources?.files.contains{$0.title=="Launcher.swift"}==true &&
@@ -677,21 +691,23 @@ extension Controller {
         checkMenuSurface(dark:true)
         capture(panel.contentView!,name:"usage")
         library.back()
-        expect(!panel.isVisible && library.sources==nil,"back closes usage and releases the report")
+        expect(library.screen == .usage && library.sources==nil,"back leaves Advanced and releases the report")
+        library.overview = .compare
+        expect(handleMenuKey(key(kVK_Escape)) && !panel.isVisible,"Escape closes the Compare tab")
         await settle()
         _ = launcher.accessibilityPerformPress()
-        expect(library.screen == .usage && library.tab == .input,"reopens directly on input")
+        expect(library.screen == .usage && library.overview == .credits,"reopens directly on Credits")
         capture(launcher,name:"launcher-dark")
         toggleCompact()
         await settle()
         capture(panel.contentView!,name:"dark")
-        library.comparePlans()
+        library.overview = .compare
         await settle()
         expect(library.weekly?.comparison?.model=="GPT-6.2 Sol","Compare follows the pinned chat’s model")
         capture(panel.contentView!,name:"compare-dark")
-        library.back()
+        library.overview = .credits
         await settle()
-        expect(library.screen == .usage,"back leaves comparison")
+        expect(library.screen == .usage && library.sources==nil,"hidden commands stay unloaded")
         capture(launcher,name:"compact")
         expect(launcher.iconOnly && launcher.digits.isHidden && library.weekly != nil &&
                launcher.toolTip?.contains(library.weekly?.summary ?? "")==true,

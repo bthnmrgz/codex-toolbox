@@ -1,9 +1,9 @@
 import SwiftUI
 
-private let usageLocale=Locale(identifier:"en_US")
+let usageLocale=Locale(identifier:"en_US")
 
 enum UsageTab:String,CaseIterable {
-    case input="Input", credits="Credits", files="Files", commands="Commands", outputs="Outputs"
+    case input="Input", files="Files", commands="Commands", outputs="Outputs"
 }
 
 func usageCount(_ value:Int?) -> String {
@@ -188,136 +188,17 @@ private struct InputRow:View {
     }
 }
 
-private func creditCount(_ n:Double) -> String {
-    if n>0 && n<0.01 {return "<0.01"}
-    return n.formatted(.number.precision(.fractionLength(2)).locale(usageLocale))
-}
-
-private struct CreditDetails:View {
-    let estimate:CreditEstimate
-    let usage:Tokens.Count
-    @Environment(\.codexMuted) private var muted
-    @Environment(\.codexRule) private var rule
-    @Environment(\.codexHover) private var hover
-    @Environment(\.codexScale) private var scale
-
-    private var models:String {
-        estimate.models.map {slug in
-            let parts=slug.split(separator:"-").dropFirst()
-            return "GPT-"+parts.map{$0.capitalized}.joined(separator:" ")
-        }.joined(separator:", ")
-    }
-
-    private func category(_ label:String,_ tokens:Int?,_ amount:Double,_ index:Int) -> some View {
-        let share=estimate.total>0 ? min(1,max(0,amount/estimate.total)):0
-        return VStack(alignment:.leading,spacing:5) {
-            HStack(spacing:5) {
-                Text(label).codexFont(size:13,weight:.medium)
-                Spacer(minLength:0)
-                Text(usageCount(tokens)).monospacedDigit()
-                Text(creditCount(amount)).monospacedDigit().codexFont(size:13,weight:.semibold)
-                    .frame(width:98*scale,alignment:.trailing)
-            }.lineLimit(1).minimumScaleFactor(0.75)
-            HStack(spacing:8) {
-                GeometryReader { area in
-                    Capsule().fill(hover)
-                    Capsule().fill(Color.accentColor.opacity(0.78))
-                        .frame(width:share>0 ? max(1,area.size.width*CGFloat(share)):0)
-                }.frame(height:4)
-                Text(share.formatted(.percent.precision(.fractionLength(0...1)).locale(usageLocale)))
-                    .monospacedDigit().codexFont(size:12).foregroundStyle(muted)
-                    .frame(width:54*scale,alignment:.trailing)
-            }
-            if let rates=estimate.rates,rates.indices.contains(index) {
-                let price=rates[index].formatted(.number.locale(usageLocale))
-                Text("\(price) credits per 1M tokens").codexFont(size:12).foregroundStyle(muted)
-            }
-        }.accessibilityElement(children:.combine)
-    }
-
-    var body:some View {
-        ScrollView {
-            VStack(alignment:.leading,spacing:16) {
-                VStack(alignment:.leading,spacing:5) {
-                    HStack {
-                        Text("Estimated credits").codexFont(size:14,weight:.medium)
-                        Spacer()
-                        Text(creditCount(estimate.total)).codexFont(size:21,weight:.semibold)
-                            .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    Text("\(models) · Standard speed").codexFont(size:12).foregroundStyle(muted)
-                }
-                VStack(spacing:7) {
-                    HStack(spacing:5) {
-                        Text("Type")
-                        Spacer()
-                        Text("Tokens")
-                        Text("Credits").frame(width:98*scale,alignment:.trailing)
-                    }.codexFont(size:12,weight:.medium).foregroundStyle(muted)
-                    rule.frame(height:1)
-                }
-                category("Uncached input",usage.cached.map {usage.input-$0},estimate.uncached,0)
-                category("Cached input",usage.cached,estimate.cached,1)
-                category("Output",usage.output,estimate.output,2)
-                rule.frame(height:1)
-                Text("Estimated at standard rates for each model. Your plan may cover this usage. Speed settings and rate changes can affect the actual charge.")
-                    .codexFont(size:12).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
-            }.padding(.horizontal,18).padding(.top,8).padding(.bottom,15)
-        }.scrollBounceBehavior(.basedOnSize)
-    }
-}
-
 struct TokenDetails:View {
     @ObservedObject var library:Library
-    @Environment(\.codexInk) private var ink
     @Environment(\.codexMuted) private var muted
     @Environment(\.codexRule) private var rule
     @Environment(\.codexHover) private var hover
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var tab:UsageTab {library.tab}
-    @State private var hoveredTab:UsageTab?
     @State private var measure=InputMeasure.all
     @State private var byTurn=false
     @State private var open=Set<String>()
     @State private var showLast=false
-
-    private var tabs:some View {
-        HStack(spacing:2) {
-            ForEach(UsageTab.allCases,id:\.self) { item in
-                let selected=tab==item
-                Button { library.tab=item } label:{
-                    Text(item.rawValue)
-                        .codexFont(size:13,weight:selected ? .semibold:.medium)
-                        .foregroundStyle(selected || hoveredTab==item ? ink:muted)
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                        .frame(maxWidth:.infinity).frame(height:30)
-                        .background(hover.opacity(selected ? 1:hoveredTab==item ? 0.55:0),
-                                    in:RoundedRectangle(cornerRadius:10,style:.continuous))
-                        .contentShape(Rectangle())
-                }.buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected:[])
-                    .accessibilityIdentifier("usage.tab."+item.rawValue.lowercased())
-                    .onHover { over in
-                        if over {hoveredTab=item}
-                        else if hoveredTab==item {hoveredTab=nil}
-                    }
-            }
-        }.padding(.horizontal,12).padding(.vertical,6)
-            .accessibilityElement(children:.contain).accessibilityLabel("Token views")
-    }
-
-    private var chatHeader:some View {
-        HStack(spacing:7) {
-            Text(verbatim:library.chat?.name ?? "Chat")
-                .codexFont(size:14,weight:.medium).lineLimit(1)
-            Spacer(minLength:3)
-            if let q=library.weekly {
-                Text("Weekly share \(q.usageShare)").codexFont(size:12).monospacedDigit()
-                    .foregroundStyle(muted).fixedSize().help(q.usageSummary)
-                    .accessibilityLabel(q.usageSummary)
-            }
-        }.padding(.horizontal,18).padding(.top,13).padding(.bottom,5)
-    }
 
     private func metric(_ key:InputMeasure,_ data:Tokens.Count) -> some View {
         let number=key.amount(data.input,data.cached)
@@ -459,42 +340,6 @@ struct TokenDetails:View {
             }
         }.padding(.horizontal,6)
     }
-    private var actions:some View {
-        VStack(spacing:6) {
-            rule.frame(height:1)
-            if let issue=library.askIssue {
-                Text(issue.rawValue).codexFont(size:12).foregroundStyle(muted)
-                    .frame(maxWidth:.infinity,alignment:.leading).fixedSize(horizontal:false,vertical:true)
-                    .padding(.horizontal,6)
-            }
-            HStack(spacing:8) {
-                Button(action:library.comparePlans) {
-                    HStack(spacing:7) {
-                        Image(systemName:"chart.bar").font(.system(size:13,weight:.medium))
-                        Text("Compare").codexFont(size:13,weight:.medium)
-                    }.frame(maxWidth:.infinity).frame(height:32)
-                        .background(hover,in:Capsule()).contentShape(Capsule())
-                }.buttonStyle(.plain).disabled(library.asking)
-                    .help("Compare this chat’s weekly share across plans")
-                    .accessibilityIdentifier("usage.compare")
-                if library.question != nil || library.loadingBreakdown || library.asking || library.askIssue != nil {
-                    Button(action:library.askForExplanation) {
-                        HStack(spacing:7) {
-                            if library.asking {ProgressView().controlSize(.small)}
-                            else {Image(systemName:"bubble.left").font(.system(size:13,weight:.medium))}
-                            Text(library.asking ? "Asking Codex…" : "Explain usage").codexFont(size:13,weight:.medium)
-                            Image(systemName:"arrow.up.right").font(.system(size:11,weight:.medium)).foregroundStyle(muted)
-                        }.frame(maxWidth:.infinity).frame(height:32)
-                            .background(hover,in:Capsule()).contentShape(Capsule())
-                    }.buttonStyle(.plain).disabled(library.asking || library.question==nil)
-                        .help("Send a short question with this chat’s usage numbers to Codex.")
-                        .accessibilityHint("Sends a question to the active Codex chat")
-                        .accessibilityIdentifier("usage.explain")
-                }
-            }
-        }.padding(.horizontal,12).padding(.bottom,10)
-    }
-
     private var input:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:11) {
@@ -514,47 +359,27 @@ struct TokenDetails:View {
     var body:some View {
         VStack(spacing:0) {
             HStack(spacing:8) {
-                TileIcon(name:"bubble.left.and.bubble.right",label:"Select chat",action:library.openChats)
-                Text("Token usage").codexFont(size:14,weight:.semibold)
+                TileIcon(name:"chevron.left",label:"Back",action:library.back)
+                Text("Advanced").codexFont(size:14,weight:.semibold)
                 Spacer()
-                if tab != .credits,let estimate=library.credits {
-                    Button {library.tab = .credits} label:{
-                        HStack(spacing:5) {
-                            Text("Est. \(creditCount(estimate.total)) credits")
-                                .codexFont(size:12,weight:.medium).monospacedDigit()
-                            Image(systemName:"chevron.right").font(.system(size:10))
-                        }.padding(.horizontal,8).frame(height:25)
-                            .background(hover.opacity(0.7),in:Capsule())
-                    }.buttonStyle(.plain).help("Estimated credits at standard speed")
-                }
                 TileIcon(name:"xmark",label:"Close",action:library.closePanel)
             }.padding(.horizontal,10).frame(height:44)
-            tabs
-            rule.frame(height:1).padding(.horizontal,12)
+            UsageSegments(selection:$library.tab,items:UsageTab.allCases)
+                .padding(.horizontal,15).padding(.vertical,4)
             if library.readingCounter || library.chat==nil {
-                Text(library.readingCounter ? "Updating token counts…" : library.error ?? "Open a local Codex chat or select one above.")
+                Text(library.readingCounter ? "Updating token counts…" : library.error ?? "Open a local Codex chat.")
                     .foregroundStyle(muted).frame(maxWidth:.infinity,alignment:.leading).padding(18)
                 Spacer()
             } else {
-                chatHeader
+                Text(verbatim:library.chat?.name ?? "Chat")
+                    .codexFont(size:14,weight:.medium).lineLimit(1)
+                    .frame(maxWidth:.infinity,alignment:.leading)
+                    .padding(.horizontal,18).padding(.top,13).padding(.bottom,5)
                 if tab == .input {
                     input
-                } else if tab == .credits {
-                    if let estimate=library.credits,let usage=library.usage {
-                        CreditDetails(estimate:estimate,usage:usage.total)
-                    } else {
-                        HStack(spacing:8) {
-                            if library.loadingBreakdown {ProgressView().controlSize(.small)}
-                            Text(library.loadingBreakdown ? "Calculating credits…" :
-                                "Credit estimate unavailable. Every request needs a known model rate and complete token counts.")
-                                .foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
-                        }.frame(maxWidth:.infinity,alignment:.leading).padding(18)
-                        Spacer()
-                    }
                 } else {
-                    SourceDetails(library:library,tab:tab).id(tab.rawValue+(library.chat?.id ?? ""))
+                    SourceDetails(library:library,tab:tab).id(tab)
                 }
-                actions
             }
         }.codexFont(size:13).environment(\.locale,usageLocale)
     }

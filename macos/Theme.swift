@@ -59,6 +59,7 @@ extension EnvironmentValues {
     @Entry var codexInk: Color = .primary
     @Entry var codexMuted: Color = .secondary
     @Entry var codexHover: Color = .primary.opacity(0.075)
+    @Entry var codexAccent: Color = .accentColor
     @Entry var codexRule: Color = .primary.opacity(0.09)
     @Entry var codexFamily: String? = nil
     @Entry var codexScale: CGFloat = 1
@@ -94,6 +95,7 @@ struct ThemedContent:View {
             .environment(\.codexInk,Color(nsColor:colors.ink))
             .environment(\.codexMuted,Color(nsColor:colors.muted))
             .environment(\.codexHover,Color(nsColor:colors.hover))
+            .environment(\.codexAccent,Color(nsColor:colors.accent))
             .environment(\.codexRule,Color(nsColor:colors.rule))
             .environment(\.codexFamily,colors.fontFamily)
             .environment(\.codexScale,library.chrome.scale)

@@ -22,87 +22,97 @@ struct ComparePlans: View {
     @Environment(\.codexInk) private var ink
     @Environment(\.codexMuted) private var muted
     @Environment(\.codexHover) private var hover
-    @Environment(\.codexRule) private var rule
+    @Environment(\.codexAccent) private var accent
+    @Environment(\.codexScale) private var scale
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @State private var showingInfo=false
+    @State private var hoveringInfo=false
 
     private func planRow(_ row:PlanComparison.Row) -> some View {
         let percent=PlanComparison.label(row.percent)
         let over=row.percent>100
-        return VStack(spacing:10) {
-            HStack(spacing:8) {
-                Text(verbatim:row.plan).codexFont(size:14,weight:row.current ? .semibold:.medium)
+        let currentInk=contrast == .increased ? ink:accent
+        let shade=scheme == .light && contrast != .increased ? -0.12:0.0
+        return HStack(spacing:10) {
+            HStack(spacing:5) {
+                Text(verbatim:row.plan).codexFont(size:13,weight:row.current ? .semibold:.regular)
                 if row.current {
-                    Text("Current").codexFont(size:11.5,weight:.medium)
-                        .padding(.horizontal,7).frame(height:21).background(hover,in:Capsule())
+                    Image(systemName:"checkmark").font(.system(size:10*scale,weight:.semibold))
+                        .foregroundStyle(currentInk).brightness(shade)
                 }
-                Spacer(minLength:4)
-                if over {
-                    Text("Over limit").codexFont(size:11.5).foregroundStyle(muted)
-                }
-                Text(verbatim:percent).codexFont(size:15,weight:.semibold).monospacedDigit()
-            }.frame(minHeight:21)
+            }.frame(width:82*scale,alignment:.leading)
             GeometryReader { proxy in
                 let width=proxy.size.width * CGFloat(min(row.percent,100)/100)
                 Capsule().fill(hover)
                     .overlay(alignment:.leading) {
-                        Capsule().fill(over ? Color.orange:ink.opacity(row.current ? 0.98:0.58))
-                            .frame(width:row.percent>0 ? max(width,2):0)
+                        Capsule().fill(over ? Color.orange:row.current ? accent:ink.opacity(0.48))
+                            .frame(width:row.percent>0 ? min(proxy.size.width,max(width,2)):0)
                     }
-            }.frame(height:6)
-        }.accessibilityElement(children:.combine)
+            }.frame(height:6*scale)
+            Text(verbatim:percent).codexFont(size:13,weight:row.current ? .semibold:.medium)
+                .monospacedDigit().foregroundStyle(row.current ? currentInk:ink)
+                .brightness(row.current ? shade:0)
+                .frame(width:72*scale,alignment:.trailing)
+        }.lineLimit(1).minimumScaleFactor(0.85).frame(minHeight:(showingInfo ? 23:32)*scale)
+            .accessibilityElement(children:.ignore)
+            .accessibilityLabel(row.plan+(row.current ? ", current plan":""))
+            .accessibilityValue(percent+(over ? ", over limit":""))
+            .help(over ? "\(percent) of the weekly allowance exceeds this plan’s limit." :
+                "\(percent) of the weekly \(row.plan) allowance")
     }
 
     private func report(_ comparison:PlanComparison,quota:WeeklyQuota) -> some View {
         VStack(alignment:.leading,spacing:0) {
-            Text("Weekly share").codexFont(size:19,weight:.semibold)
-            Text("How much of each plan’s weekly limit this chat would use.")
-                .codexFont(size:13).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
-                .padding(.top,6)
-            VStack(spacing:24) {
-                ForEach(comparison.rows,id:\.plan) {row in planRow(row)}
-            }.padding(.vertical,26)
-            rule.frame(height:1)
-            VStack(alignment:.leading,spacing:8) {
-                HStack {
-                    Text("This week").codexFont(size:13,weight:.medium)
-                    Spacer()
-                    Text("Resets \(quota.usageTime(quota.resetsAt,day:true))").codexFont(size:12)
-                        .foregroundStyle(muted)
-                }
-                Text("The current plan shows this chat’s estimated share so far. Other plans assume the same work on \(comparison.model).")
-                    .fixedSize(horizontal:false,vertical:true)
-                Text("ModelDial · Dec 2026 · Unofficial estimates").codexFont(size:11.5)
-            }.foregroundStyle(muted).padding(.top,18)
+            HStack(spacing:5) {
+                Text("Compare plans").codexFont(size:14,weight:.semibold)
+                Spacer(minLength:0)
+                Button { showingInfo.toggle() } label:{
+                    HStack(spacing:5) {
+                        Text("Weekly share").codexFont(size:12.5)
+                        Image(systemName:showingInfo ? "info.circle.fill":"info.circle")
+                            .font(.system(size:12*scale))
+                    }.foregroundStyle(showingInfo ? ink:muted)
+                        .padding(.horizontal,5).frame(minHeight:28*scale)
+                        .background(hoveringInfo || showingInfo ? hover:.clear,in:RoundedRectangle(cornerRadius:9))
+                        .contentShape(Rectangle())
+                }.buttonStyle(.plain).onHover { hoveringInfo=$0 }
+                    .accessibilityLabel("About the weekly estimates")
+                    .accessibilityValue(showingInfo ? "Expanded":"Collapsed")
+                    .accessibilityIdentifier("usage.compare.info")
+            }.lineLimit(1).minimumScaleFactor(0.8).padding(.bottom,(showingInfo ? 2:6)*scale)
+            if showingInfo {
+                VStack(alignment:.leading,spacing:5) {
+                    Text("These estimates compare the same work on \(comparison.model) using this chat’s share so far.")
+                    Text("Unofficial estimates · ModelDial, Dec 2026")
+                }.codexFont(size:12).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
+                    .padding(.bottom,5*scale)
+            }
+            ForEach(comparison.rows,id:\.plan) {row in planRow(row)}
+            HStack(spacing:5) {
+                Image(systemName:"clock").font(.system(size:11*scale))
+                Text("Estimates · Resets \(quota.usageTime(quota.resetsAt,day:true))")
+                    .codexFont(size:12)
+            }.foregroundStyle(muted).padding(.top,(showingInfo ? 4:10)*scale).help(quota.usageSummary)
         }
     }
 
     var body:some View {
-        VStack(spacing:0) {
-            HStack(spacing:8) {
-                TileIcon(name:"chevron.left",label:"Back",action:library.back)
-                Text("Compare plans").codexFont(size:14,weight:.semibold)
-                Spacer()
-                TileIcon(name:"xmark",label:"Close",action:library.closePanel)
-            }.padding(.horizontal,10).frame(height:44)
-            rule.frame(height:1).padding(.horizontal,12)
-            ScrollView {
-                VStack(alignment:.leading,spacing:16) {
-                    if library.readingCounter {
-                        Text("Updating weekly share…").foregroundStyle(muted)
-                    } else if let chat=library.chat {
-                        Label(chat.name,systemImage:"bubble.left")
-                            .codexFont(size:13).lineLimit(1).foregroundStyle(muted)
-                        if let quota=library.weekly,let comparison=quota.comparison {
-                            report(comparison,quota:quota)
-                        } else if let quota=library.weekly {
-                            Text("This chat’s estimated weekly share is \(quota.usageShare). We don’t have comparison data for this plan or model.")
-                        } else {
-                            Text("There isn’t enough usage data for this week yet. Estimates appear once Codex records a change in weekly usage.")
-                        }
-                    } else {
-                        Text("Open a local Codex chat to compare plans.").foregroundStyle(muted)
-                    }
-                }.frame(maxWidth:.infinity,alignment:.leading).padding(20)
-            }.scrollBounceBehavior(.basedOnSize)
-        }.codexFont(size:13)
+        ScrollView {
+            Group {
+                if library.readingCounter {
+                    Text("Updating weekly share…").foregroundStyle(muted)
+                } else if library.chat==nil {
+                    Text("Open a local Codex chat to compare plans.").foregroundStyle(muted)
+                } else if let quota=library.weekly,let comparison=quota.comparison {
+                    report(comparison,quota:quota)
+                } else if let quota=library.weekly {
+                    Text("This chat’s estimated weekly share is \(quota.usageShare). Comparison data is unavailable for this plan or model.").foregroundStyle(muted)
+                } else {
+                    Text("Estimates will appear once Codex records a change in weekly usage.").foregroundStyle(muted)
+                }
+            }.frame(maxWidth:.infinity,alignment:.leading)
+                .padding(.horizontal,20).padding(.vertical,8*scale)
+        }.scrollBounceBehavior(.basedOnSize).codexFont(size:13)
     }
 }

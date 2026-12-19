@@ -4,7 +4,7 @@ A companion for people who want to understand how much a Codex chat uses and why
 
 ## What the user sees
 
-The Mac counter beside Share shows the cumulative chat total and an estimate of the chat’s share of this week’s allowance. A click opens the input breakdown. The user can compare credits by token category, inspect file reads, and match a command to its output by run number. The optional Codex plugin provides a smaller summary for its host thread.
+The Mac counter beside Share shows the cumulative chat total and an estimate of the chat’s share of this week’s allowance. A click opens Credits, which groups the estimate by new context, reused context and model replies. Compare shows the same chat’s weekly share across plans. Advanced lets the user inspect input, review file reads and match commands to outputs by run number. The optional Codex plugin provides a smaller summary for its host thread.
 
 ## Counting rules
 

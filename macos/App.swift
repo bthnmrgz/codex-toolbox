@@ -408,12 +408,9 @@ final class PanelView: NSHostingView<ThemedContent> {
             if !event.isARepeat {library.back()}
             return true
         }
-        guard library.screen == .usage, !(panel.firstResponder is NSTextView),
+        guard library.screen != .chats, !library.asking, !(panel.firstResponder is NSTextView),
               key==kVK_LeftArrow || key==kVK_RightArrow else {return false}
-        let tabs=UsageTab.allCases
-        if let index=tabs.firstIndex(of:library.tab) {
-            library.tab=tabs[(index + (key==kVK_LeftArrow ? -1:1) + tabs.count) % tabs.count]
-        }
+        library.stepTab(key==kVK_LeftArrow ? -1:1)
         return true
     }
     func toggle(fromLauncher:Bool=false,showChats:Bool=false) {
@@ -511,7 +508,11 @@ final class PanelView: NSHostingView<ThemedContent> {
         let width,height:CGFloat
         switch library.screen {
         case .chats: width=390; height=422
-        case .usage, .compare:
+        case .usage:
+            let scale=max(1,library.chrome.scale)
+            width=ceil(392*scale)
+            height=ceil(400*scale)
+        case .advanced:
             let scale=max(1,library.chrome.scale)
             width=ceil(438*scale)
             height=ceil(574*scale)

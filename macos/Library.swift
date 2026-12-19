@@ -140,7 +140,7 @@ final class Helper {
     func shutdown() { queue.async { self.disconnect() } }
 }
 
-enum Screen { case usage, chats, compare }
+enum Screen { case usage, chats, advanced }
 
 // Subscribe only to the desktop settings file and its optional SQLite write log.
 // A replacement changes the inode, so reattach after the old file goes away.
@@ -220,6 +220,7 @@ enum Screen { case usage, chats, compare }
     @Published private(set) var readingCounter = false
     @Published var chat: Chat?
     @Published var chatSearch = ""
+    @Published var overview = OverviewTab.credits
     @Published var tab = UsageTab.input {
         didSet { if oldValue != tab { loadSourcesIfNeeded() } }
     }
@@ -367,13 +368,13 @@ enum Screen { case usage, chats, compare }
     }
     // The tokenizer and command outputs are only needed by the three source tabs.
     private func loadSourcesIfNeeded() {
-        guard detailsVisible,tab != .input,tab != .credits,let id=breakdownThread,
+        guard detailsVisible,screen == .advanced,tab != .input,let id=breakdownThread,
               id==chat?.id,sources==nil,!loadingSources else {return}
         let expected=breakdownVersion
         loadingSources=true
         breakdownHelper.request(["op":"sourceUsage","thread":id,"follow":followsCodex]) { [weak self] result in
             guard let self, self.breakdownVersion == expected, self.detailsVisible, self.chat?.id == id else { return }
-            if case .success(let reply) = result, reply.error == nil { self.sources = reply.sources }
+            if self.screen == .advanced, case .success(let reply) = result, reply.error == nil { self.sources = reply.sources }
             self.loadingSources = false
         }
     }
@@ -507,7 +508,7 @@ enum Screen { case usage, chats, compare }
     func openUsage() {
         guard !detailsVisible else { return }
         cancelSearch()
-        if chatBeforePicker == nil || chatBeforePicker != chat?.id { tab = .input }
+        if chatBeforePicker == nil || chatBeforePicker != chat?.id { overview = .credits }
         chatBeforePicker = nil
         detailsVisible = true
         screen = .usage
@@ -521,15 +522,32 @@ enum Screen { case usage, chats, compare }
         cancelSearch()
     }
 
-    func comparePlans() {
+    func openAdvanced() {
         guard detailsVisible,screen == .usage,!asking else {return}
-        screen = .compare
+        tab = .input
+        screen = .advanced
+    }
+
+    func stepTab(_ step:Int) {
+        switch screen {
+        case .usage: overview = overview == .credits ? .compare : .credits
+        case .advanced:
+            let tabs=UsageTab.allCases
+            if let index=tabs.firstIndex(of:tab) {
+                tab=tabs[(index + step + tabs.count) % tabs.count]
+            }
+        case .chats: break
+        }
     }
 
     func back() {
-        if screen == .compare { screen = .usage }
-        else if screen == .chats { openUsage() }
-        else { closePanel() }
+        switch screen {
+        case .advanced:
+            sources=nil
+            screen = .usage
+        case .chats: openUsage()
+        case .usage: closePanel()
+        }
     }
 
     func openChats() {

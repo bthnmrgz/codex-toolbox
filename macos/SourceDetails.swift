@@ -77,7 +77,7 @@ struct SourceReport:Decodable {
         case .files:return files
         case .commands:return commands
         case .outputs:return outputs
-        case .input,.credits:return []
+        case .input:return []
         }
     }
 }
@@ -171,7 +171,7 @@ struct SourceDetails:View {
             }
         case .commands:text="Command text only. Match run numbers with Outputs. Arguments are hidden."
         case .outputs:text="Recorded results include file reads and errors. Match run numbers with Commands."
-        case .input,.credits:return ""
+        case .input:return ""
         }
         if missing>0 {text+=" Unavailable results are excluded."}
         if skipped>0 {text+=" Skipped records: \(usageCount(skipped))."}

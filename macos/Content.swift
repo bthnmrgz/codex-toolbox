@@ -168,9 +168,9 @@ struct Content: View {
         let shape = RoundedRectangle(cornerRadius:22,style:.continuous)
         Group {
             switch library.screen {
-            case .usage: TokenDetails(library:library).id(library.chat?.id)
+            case .usage: UsageOverview(library:library).id(library.chat?.id)
             case .chats: ChatOptions(library:library)
-            case .compare: ComparePlans(library:library)
+            case .advanced: TokenDetails(library:library).id(library.chat?.id)
             }
         }
         .frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.topLeading)
