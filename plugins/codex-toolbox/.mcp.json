@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "codex_toolbox": {
+      "command": "node",
+      "args": ["./dist/main.mjs"],
+      "cwd": ".",
+      "env_vars": ["CODEX_HOME"]
+    }
+  }
+}

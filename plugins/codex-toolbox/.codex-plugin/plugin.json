@@ -1,0 +1,15 @@
+{
+  "name": "codex-toolbox",
+  "version": "0.4.0",
+  "description": "See this chat’s token usage, estimated Standard credits and share of your weekly quota.",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Codex Toolbox",
+    "shortDescription": "Chat usage and weekly quota",
+    "longDescription": "A read-only view of cumulative input, cached input and output tokens. Estimates Standard credits and this chat’s share of your weekly quota from local Codex records.",
+    "category": "Productivity",
+    "capabilities": ["Productivity"],
+    "composerIcon": "./assets/toolbox.png",
+    "logo": "./assets/toolbox.png"
+  }
+}

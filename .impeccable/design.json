@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T18:37:00Z",
+  "title": "Codex Toolbox",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Panel zemini",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ana metin",
+        "tonalRamp": [
+          "light-dark(oklch(15% 0.0018 271), oklch(15% 0 0))",
+          "light-dark(oklch(26% 0.0032 271), oklch(26% 0 0))",
+          "light-dark(oklch(38% 0.0046 271), oklch(38% 0 0))",
+          "light-dark(oklch(49% 0.0056 271), oklch(49% 0 0))",
+          "light-dark(oklch(61% 0.0058 271), oklch(61% 0 0))",
+          "light-dark(oklch(72% 0.0047 271), oklch(72% 0 0))",
+          "light-dark(oklch(84% 0.0033 271), oklch(84% 0 0))",
+          "light-dark(oklch(95% 0.0011 271), oklch(95% 0 0))"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "İkincil metin",
+        "tonalRamp": [
+          "light-dark(oklch(15% 0.0012 271), oklch(15% 0 0))",
+          "light-dark(oklch(26% 0.0022 271), oklch(26% 0 0))",
+          "light-dark(oklch(38% 0.0031 271), oklch(38% 0 0))",
+          "light-dark(oklch(49% 0.0038 271), oklch(49% 0 0))",
+          "light-dark(oklch(61% 0.004 271), oklch(61% 0 0))",
+          "light-dark(oklch(72% 0.0032 271), oklch(72% 0 0))",
+          "light-dark(oklch(84% 0.0023 271), oklch(84% 0 0))",
+          "light-dark(oklch(95% 0.0007 271), oklch(95% 0 0))"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Ayırıcı",
+        "tonalRamp": [
+          "light-dark(oklch(15% 0.0003 271), oklch(15% 0 0))",
+          "light-dark(oklch(26% 0.0005 271), oklch(26% 0 0))",
+          "light-dark(oklch(38% 0.0007 271), oklch(38% 0 0))",
+          "light-dark(oklch(49% 0.0008 271), oklch(49% 0 0))",
+          "light-dark(oklch(61% 0.0009 271), oklch(61% 0 0))",
+          "light-dark(oklch(72% 0.0007 271), oklch(72% 0 0))",
+          "light-dark(oklch(84% 0.0005 271), oklch(84% 0 0))",
+          "light-dark(oklch(95% 0.0002 271), oklch(95% 0 0))"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Mavi vurgu",
+        "tonalRamp": [
+          "light-dark(oklch(15% 0.046 255), oklch(15% 0.0332 257))",
+          "light-dark(oklch(26% 0.0844 255), oklch(26% 0.0609 257))",
+          "light-dark(oklch(38% 0.1197 255), oklch(38% 0.0864 257))",
+          "light-dark(oklch(49% 0.1474 255), oklch(49% 0.1063 257))",
+          "light-dark(oklch(61% 0.1535 255), oklch(61% 0.1108 257))",
+          "light-dark(oklch(72% 0.1243 255), oklch(72% 0.0897 257))",
+          "light-dark(oklch(84% 0.0875 255), oklch(84% 0.0631 257))",
+          "light-dark(oklch(95% 0.0276 255), oklch(95% 0.0199 257))"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "heading": {
+        "displayName": "Başlık",
+        "purpose": "Chat usage"
+      },
+      "body": {
+        "displayName": "Gövde",
+        "purpose": "Kullanım ve kota açıklamaları."
+      },
+      "count": {
+        "displayName": "Sayaç",
+        "purpose": "Sohbet toplamı ve haftalık pay."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "meter",
+        "value": "180ms ease-out",
+        "purpose": "Girdi dağılımı."
+      },
+      {
+        "name": "button",
+        "value": "90ms ease-out",
+        "purpose": "Yenileme düğmesi."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Weekly share",
+      "kind": "custom",
+      "refersTo": "weekly",
+      "description": "Sohbetin haftalık kotadan aldığı tahmini pay.",
+      "html": "<div class=\"row\"><h2>Weekly share</h2><b>4.9%</b></div>",
+      "css": ".row{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}.row h2{margin:0;font-size:inherit;font-weight:550}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Sohbet kullanımı",
+    "overview": "Açık sohbetin tokenlarını, haftalık kotadaki tahmini payını ve tahmini kredi karşılığını göster.",
+    "keyCharacteristics": [
+      "Tek sütun",
+      "Eş genişlikte rakamlar"
+    ],
+    "rules": [
+      {
+        "name": "Tema önceliği",
+        "body": "Codex zemin, yazı ve ayırıcı rengini verirse bu değerleri kullan. Eksik renkleri panelin tema değişkenlerinden al.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Klavye odağını belirginleştir.",
+      "Tahminleri açıkça işaretle."
+    ],
+    "donts": [
+      "Eksik bir ölçümü sıfır gösterme.",
+      "Toplam hesap kullanımını sohbetin payı olarak gösterme."
+    ]
+  }
+}

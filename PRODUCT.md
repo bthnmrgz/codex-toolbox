@@ -1,0 +1,19 @@
+# Codex Toolbox
+
+A read-only companion for people who want to understand how much a Codex chat uses and why.
+
+## What the user sees
+
+The Mac counter beside Share shows the cumulative chat total and an estimate of the chat’s share of this week’s allowance. A click opens the input breakdown. The user can compare credits by token category, inspect file reads, and match a command to its output by run number. The optional Codex plugin provides a smaller summary for its host thread.
+
+## Counting rules
+
+- Add cumulative input and output to obtain the chat total. Count cached input once. A context reset only affects the latest request.
+- Attribute each request’s full input to the action that preceded it. Distinguish this from the size of recorded file and command text.
+- Estimate this chat’s share from changes in the same account’s weekly quota and weighted activity during that period. Never fill a missing chat share with account-wide usage.
+- Use complete model and token records for standard credit estimates. Hide estimates that cannot be reconciled.
+- Treat missing data and measured zero as separate states. Discard the previous chat’s details on a switch.
+
+## Scope
+
+Read local Codex records. The plugin returns only the requesting chat’s metrics. The application does not need to change a conversation, execute a command from history or open a project file. Load the source report only on demand and release it when the panel closes. Keep screenshots and tests on synthetic records.

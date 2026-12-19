@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light dark;
+  --paper: var(--color-background-primary, light-dark(#fff,#1e1e1e));
+  --ink: var(--color-text-primary, light-dark(#282827,#f3f3f3));
+  --muted: color-mix(in oklab,var(--ink) 68%,var(--paper));
+  --rule: var(--color-border-secondary, color-mix(in oklab,var(--ink) 13%,var(--paper)));
+  --accent: light-dark(#346ead,#8abfff);
+  --cache: color-mix(in oklab,var(--accent) 37%,var(--paper));
+  font-family: var(--font-sans,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif);
+  color: var(--ink);
+  background: var(--paper);
+}
+* {box-sizing:border-box}
+body, h1, h2, p, dl, dd {margin:0}
+body {font-size:.875rem;line-height:1.45;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+main {max-width:32rem;padding:clamp(14px,5vw,26px);margin:auto;font-variant-numeric:tabular-nums}
+header, .row, dl div {display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+h1 {font-size:1.125rem;font-weight:620;letter-spacing:-.025em}
+h2 {font-size:inherit;font-weight:550}
+button {
+  display:grid;place-items:center;color:var(--muted);background:transparent;
+  border:none;border-radius:50%;width:32px;height:32px;
+}
+button:enabled, summary {cursor:pointer}
+button:enabled:hover {background:color-mix(in oklab,var(--ink) 7%,var(--paper));color:var(--ink)}
+button:disabled {opacity:.6}
+:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+section {padding-block:1.125rem;border-bottom:1px solid var(--rule)}
+strong {display:block;letter-spacing:-.035em;font-size:clamp(1.625rem,9vw,2.125rem);line-height:1.25;font-weight:580}
+#input, dt, p, footer, summary {color:var(--muted)}
+#input {font-size:.8125rem;margin-bottom:.2rem}
+.meter {height:6px;border-radius:6px;overflow:hidden;margin-top:1rem;background:var(--cache)}
+#portion {height:100%;background:var(--accent)}
+dl {display:grid;gap:.55rem;margin-top:.9rem}
+dt {display:flex;gap:.5rem;align-items:center}
+dd {font-weight:500}
+i {width:8px;height:8px;flex:none;border-radius:50%;background:var(--cache)}
+.fresh {background:var(--accent)}
+.output {padding-top:.4rem}
+.output dt {color:var(--ink)}
+b {font-size:1rem;font-weight:600}
+p, summary {font-size:.8125rem}
+p {margin-top:.375rem;text-wrap:pretty}
+#status {margin-top:1.5rem}
+summary {width:fit-content;margin-top:.75rem;padding-block:3px}
+summary:hover {color:var(--ink)}
+details dl {font-size:.8125rem;margin-top:.5rem}
+footer {padding-top:.9rem;font-size:.75rem}
+@media (prefers-reduced-motion:no-preference) {
+  #portion {transition:width 180ms ease-out}
+  button {transition:background-color 90ms ease-out}
+  button:disabled svg {animation:spin 900ms linear infinite}
+  @keyframes spin {to {transform:rotate(1turn)}}
+}

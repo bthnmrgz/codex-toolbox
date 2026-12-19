@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Codex Toolbox · Chat usage</title>
+  <style>/* PANEL_STYLES */</style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Chat usage</h1>
+      <button id="refresh" type="button" title="Refresh usage" aria-label="Refresh usage" disabled>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+          <path d="M20 4v6h-6M4 20v-6h6M20 10a8.25 8.25 0 0 0-15.5-1.5M4 14a8.25 8.25 0 0 0 15.5 1.5"/>
+        </svg>
+      </button>
+    </header>
+    <p id="status" role="status">Reading local usage…</p>
+    <div id="metrics" hidden>
+      <section aria-labelledby="input">
+        <h2 id="input">Total input tokens</h2>
+        <strong id="total"></strong>
+        <div class="meter" aria-hidden="true"><div id="portion"></div></div>
+        <dl>
+          <div><dt><i class="fresh"></i>Uncached input</dt><dd id="uncached"></dd></div>
+          <div><dt><i></i>Cached input</dt><dd id="cache"></dd></div>
+          <div class="output"><dt>Output tokens</dt><dd id="output"></dd></div>
+        </dl>
+      </section>
+      <section aria-labelledby="share">
+        <div class="row"><h2 id="share">Share of weekly quota</h2><b id="weekly"></b></div>
+        <p id="quota-note"></p>
+      </section>
+      <section aria-labelledby="cost">
+        <div class="row"><h2 id="cost">Estimated credits</h2><b id="credits"></b></div>
+        <p id="cost-note"></p>
+        <details id="rates">
+          <summary>Credit breakdown</summary>
+          <dl>
+            <div><dt>Uncached input</dt><dd id="fresh-cost"></dd></div>
+            <div><dt>Cached input</dt><dd id="cached-cost"></dd></div>
+            <div><dt>Output</dt><dd id="output-cost"></dd></div>
+          </dl>
+        </details>
+      </section>
+      <footer id="timestamp"></footer>
+    </div>
+  </main>
+  <script>/* PANEL_SCRIPT */</script>
+</body>
+</html>
