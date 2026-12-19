@@ -5,6 +5,7 @@ import {readFileSync,readdirSync,realpathSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {threadKey,usageReader} from '../plugins/codex-toolbox/server/usage.mjs';
+import {usageQuestion} from './explain.mjs';
 import {inputBreakdownReader} from './input-breakdown.mjs';
 import {historyScope} from './history.mjs';
 import {chatShareReader} from './weekly.mjs';
@@ -123,7 +124,7 @@ export function createDesktop(home) {
       inputReader??=inputBreakdownReader(home);
       const breakdown=inputReader(id,counts,scope);
       if (route!==activeThread(home) || historyScope(home,id)!==scope) return {breakdown:null};
-      return {breakdown};
+      return {breakdown, question:usageQuestion(counts,breakdown)};
     }
     if (request.op==='route') return {routeID:activeThread(home)};
     if (request.op==='chats') return {chats:chats(home,{query:request.query})};

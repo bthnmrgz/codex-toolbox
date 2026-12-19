@@ -38,6 +38,13 @@ i {width:8px;height:8px;flex:none;border-radius:50%;background:var(--cache)}
 .fresh {background:var(--accent)}
 .output {padding-top:.4rem}
 .output dt {color:var(--ink)}
+#explanation:not([hidden]) {display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:1rem}
+#explain {
+  display:flex;gap:6px;width:auto;padding:0 12px;color:var(--ink);font:inherit;
+  font-weight:500;border:1px solid var(--rule);border-radius:999px;
+}
+#feedback {margin:0}
+#feedback:empty {display:none}
 b {font-size:1rem;font-weight:600}
 p, summary {font-size:.8125rem}
 p {margin-top:.375rem;text-wrap:pretty}
@@ -49,6 +56,6 @@ footer {padding-top:.9rem;font-size:.75rem}
 @media (prefers-reduced-motion:no-preference) {
   #portion {transition:width 180ms ease-out}
   button {transition:background-color 90ms ease-out}
-  button:disabled svg {animation:spin 900ms linear infinite}
+  #refresh:disabled svg {animation:spin 900ms linear infinite}
   @keyframes spin {to {transform:rotate(1turn)}}
 }

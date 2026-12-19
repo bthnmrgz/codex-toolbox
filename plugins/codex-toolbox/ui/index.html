@@ -27,6 +27,15 @@
           <div><dt><i></i>Cached input</dt><dd id="cache"></dd></div>
           <div class="output"><dt>Output tokens</dt><dd id="output"></dd></div>
         </dl>
+        <div id="explanation" hidden>
+          <button id="explain" type="button" title="Send a question to this chat about what used the most tokens">
+            Explain usage
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+              <path d="M6 18 18 6M6 6h12v12"/>
+            </svg>
+          </button>
+          <p id="feedback" role="status"></p>
+        </div>
       </section>
       <section aria-labelledby="share">
         <div class="row"><h2 id="share">Share of weekly quota</h2><b id="weekly"></b></div>

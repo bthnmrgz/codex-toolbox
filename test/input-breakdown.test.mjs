@@ -199,7 +199,12 @@ test('the desktop loads the tree only for an explicit request with matching acco
   route(id);
   const req={op:'inputBreakdown',thread:id,follow:true,expectedInput:10};
   assert.equal(app.run({op:'state',follow:true}).breakdown,undefined);
-  assert.equal(app.run(req).breakdown.turns[0].label,'Menüyü incele');
+  const details=app.run(req);
+  assert.equal(details.breakdown.turns[0].label,'Menüyü incele');
+  assert.match(details.question,/Toplam girdi 10 /);
+  assert.doesNotMatch(details.question,/Menüyü|incele|01a12345/);
+  assert.equal(app.run({op:'state',follow:true}).question,undefined);
+  assert.equal(app.run({...req,expectedInput:9}).question,undefined);
   assert.equal(app.run({...req,expectedInput:9}).breakdown,null);
   const sources={...req,op:'sourceUsage'};
   assert.deepEqual((await app.run(sources)).sources.items,[]);
@@ -207,6 +212,7 @@ test('the desktop loads the tree only for an explicit request with matching acco
   assert.equal((await app.run(sources)).sources,null);
   assert.deepEqual((await app.run({...sources,follow:false})).sources.items,[]);
   assert.equal(app.run(req).breakdown,null);
+  assert.equal(app.run(req).question,undefined);
   assert.equal(app.run({...req,follow:false}).breakdown.unmapped,0);
   index.prepare("update threads set creator_account_id='other' where id=?").run(other);
   assert.equal(app.run({...req,follow:false}).breakdown,null);

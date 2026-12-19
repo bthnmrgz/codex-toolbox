@@ -90,8 +90,13 @@ try {
   console.log('PASS  The .codextoolbox shortcut opens the same panel in its own thread');
   assert.equal(a.usage.last.input,1083);
   assert.equal(b.usage.last.input,707);
+  assert.match(a.question,/Toplam girdi 12996/);
+  assert.match(b.question,/Toplam girdi 8484/);
+  assert.ok(!a.question.includes(first) && !a.question.includes(second));
   appendFileSync(file,record(2222));
-  assert.equal((await tool(first,'toolbox_state')).usage.total.input,26664);
+  const updated=await tool(first,'toolbox_state');
+  assert.equal(updated.usage.total.input,26664);
+  assert.match(updated.question,/Toplam girdi 26664/);
   assert.equal((await tool(second,'toolbox_state')).usage.last.input,707);
   console.log('PASS  Two ephemeral Codex sessions, two distinct counters, live update and spoof rejection');
 } finally {

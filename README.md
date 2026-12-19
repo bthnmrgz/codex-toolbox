@@ -20,6 +20,14 @@ Screenshots use sample data. Codex Toolbox is an independent project unaffiliate
 - To track a specific chat, use the chat icon at the top left. Choose **Follow the active chat** to resume automatic tracking. Restarting also restores automatic tracking.
 - Right-click the counter for positioning, appearance and startup options. Native settings are in Turkish. Usage views are in English.
 
+## Ask about this chat
+
+Click **Explain usage ↗** at the bottom of the panel to send one question directly to the active Codex chat. Codex is asked to explain the biggest contributor in two plain sentences and suggest one way to save tokens. This uses a normal chat turn.
+
+The question includes cumulative token counts and, when available, the largest identified activity category by input. It excludes file names, commands, results and conversation text. The Mac app needs Accessibility permission, one Codex window and an empty, idle editor. If you pinned another chat, open it in Codex first. Check the draft if delivery can’t be confirmed. The app never automatically resends.
+
+The optional plugin shows the same button when the host supports chat messages. The standalone browser preview only displays usage.
+
 ## How the numbers work
 
 **Chat total** adds cumulative input and model output. Context compaction can shrink the latest request while the chat total stays intact. Cached tokens are part of input and count once.
@@ -50,7 +58,7 @@ npm run build:mac
 open "macos/build/Codex Toolbox.app"
 ```
 
-Keep the app at a stable path. With Accessibility access, the app locates the Share button precisely. Without it, the app estimates the position from the window bounds. You can drag the counter to adjust its position.
+Keep the app at a stable path. With Accessibility access, the app locates the Share button precisely. Without it, usage tracking still works, the position is estimated from window bounds and sending a question is unavailable. You can drag the counter to adjust its position.
 
 Right-click the counter and enable **Codex ile aç** for automatic startup and recovery after an unexpected exit. The app quits when Codex quits. Choosing Quit manually pauses recovery for that Codex session. Disable automatic startup before removing the app.
 
@@ -69,7 +77,7 @@ Reopen Codex to refresh loaded tools. Where supported, open **Codex Toolbox** in
 
 - The app reads Codex settings, the active chat and local usage records from `$CODEX_HOME` (default `~/.codex`). Weekly estimates use records from other chats on the same account. With multiple windows, tracking follows the last local route recorded by Codex.
 - The Mac panel can show chat titles, short turn labels and file names. Opening **Files**, **Commands** or **Outputs** loads recorded command data on demand. It never reruns commands or reopens project files to measure them.
-- The plugin returns usage metrics for the thread supplied by Codex. Neither integration writes to your chats or sends messages. Upgrading leaves saved data from older versions untouched.
+- The plugin returns usage metrics for the thread supplied by Codex. Only clicking **Explain usage** asks Codex a question. Upgrading leaves saved data from older versions untouched.
 - Review screenshots for personal information before sharing. Keep local profiles, session logs, signing credentials and built applications out of contributions.
 
 ## Development

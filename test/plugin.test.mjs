@@ -34,9 +34,19 @@ test('only read-only tools and aggregate metrics are available to the host',asyn
   assert.deepEqual(content,[]);
   assert.equal(toolbox.thread,threadId);
   assert.equal(toolbox.usage.total.input,18000);
+  assert.match(toolbox.question,/Toplam girdi 18000/);
+  assert.doesNotMatch(toolbox.question,new RegExp(threadId));
   assert.equal(toolbox.credits,null);
   assert.equal(toolbox.weekly,null);
   assert.deepEqual(readdirSync(home),['sessions']);
+});
+
+test('a real thread with no usage gets no question',async t=>{
+  const {home,call}=await setup(t);
+  rollout(home,threadId);
+  const {toolbox}= (await call({threadId}))._meta;
+  assert.equal(toolbox.thread,threadId);
+  assert.equal(toolbox.question,undefined);
 });
 
 test('the panel reports Standard credits and this chat’s quota share without exposing text or account usage',async t=>{
@@ -61,9 +71,12 @@ test('the panel reports Standard credits and this chat’s quota share without e
   appendFileSync(file,sample(2,43,now-5));
   const result=await call({threadId});
   assert.doesNotMatch(JSON.stringify(result),/Synthetic private text|usedPercent/);
-  const {weekly,credits,usage}=result._meta.toolbox;
+  const {weekly,credits,usage,question}=result._meta.toolbox;
   assert.equal(weekly.chatPercent,3);
   assert.equal(weekly.resetsAt,resetsAt);
   assert.equal(credits.total,12);
   assert.deepEqual(usage.total,{input:240000,cached:200000,output:2000});
+  assert.match(question,/Toplam girdi 240000/);
+  assert.match(question,/Kullanıcı mesajları sonrası 1 isteğin toplam girdideki payı yaklaşık %50/);
+  assert.doesNotMatch(question,/gpt-|demo|Synthetic private text|pro\b/);
 });

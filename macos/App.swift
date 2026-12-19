@@ -102,6 +102,25 @@ final class PanelView: NSHostingView<ThemedContent> {
         }
         library.chromeChanged = { [weak self] in self?.refreshTheme() }
         library.closePanel = { [weak self] in self?.close() }
+        if !preview {
+            library.sendQuestion = { [weak self] thread,text in
+                guard let self, self.panel.isVisible else {throw UsageChatIssue.changed}
+                let target = try UsageChat()
+                // Give Codex back the keyboard without activating another app.
+                if self.panel.isKeyWindow {
+                    self.panel.orderOut(nil)
+                    self.panel.orderFrontRegardless()
+                }
+                do {
+                    try await target.ask(text) {
+                        try await self.library.checkDestination(thread,text)
+                    }
+                } catch {
+                    if self.panel.isVisible,self.library.asking {self.panel.makeKeyAndOrderFront(nil)}
+                    throw error
+                }
+            }
+        }
         panel.delegate = self
         button.contentView = launcher
         let host = PanelView(rootView:ThemedContent(library:library))
@@ -427,7 +446,7 @@ final class PanelView: NSHostingView<ThemedContent> {
         }
     }
     func windowDidResignKey(_ notification: Notification) {
-        guard launcher.opened,menu == nil else {return}
+        guard launcher.opened,menu == nil,!library.asking else {return}
         // Let an adjacent click on the launcher finish before dismissing a popover.
         DispatchQueue.main.async { [weak self] in
             guard let self,!self.panel.isKeyWindow else {return}

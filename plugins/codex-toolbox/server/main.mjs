@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 import { historyScope } from '../../../macos/history.mjs';
 import { inputBreakdownReader } from '../../../macos/input-breakdown.mjs';
+import { usageQuestion } from '../../../macos/explain.mjs';
 import { chatShareReader } from '../../../macos/weekly.mjs';
 import { threadKey, usageReader } from './usage.mjs';
 
@@ -75,10 +76,12 @@ server.setRequestHandler(CallToolRequestSchema,({params})=>{
   const usage = readUsage(thread);
   const scope = usage && historyScope(home,thread);
   const weekly = scope ? readShare(thread,thread) : null;
-  const credits = scope ? readDetails(thread,usage,scope)?.credits ?? null : null;
+  const details = scope ? readDetails(thread,usage,scope) : null;
+  const credits = details?.credits ?? null;
+  const question = usageQuestion(usage,details);
   return {
     content:name==='open_toolbox' ? [{type:'text',text:'Codex Toolbox ready.'}] : [],
-    _meta:{toolbox:{thread,usage,weekly,credits}}
+    _meta:{toolbox:{thread,usage,weekly,credits,...(question ? {question} : {})}}
   };
 });
 await server.connect(new StdioServerTransport());

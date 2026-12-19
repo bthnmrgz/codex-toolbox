@@ -20,6 +20,16 @@ Görsellerde örnek veriler kullanıldı. Codex Toolbox, OpenAI’dan bağımsı
 - Tek bir sohbeti izlemek için sol üstteki konuşma simgesine tıkla. **Follow the active chat** seçeneği otomatik takibi yeniden başlatır. Uygulama yeniden açıldığında otomatik takip etkinleşir.
 - Konum, tema ve otomatik açılış için sayaca sağ tıkla. Kullanım ekranları İngilizce, ayarlar Türkçe.
 
+## Codex’e sor
+
+Panelin altındaki **Explain usage ↗** düğmesi açık sohbete tek bir soru gönderir. Codex’ten en çok tokenı neyin tükettiğini iki kısa cümleyle açıklamasını ve bir tasarruf önerisi vermesini ister. Bu işlem normal bir sohbet mesajı gibi token kullanır.
+
+Soruda toplam token sayıları ve varsa en yüksek girdi payına sahip işlem türü yer alır. Dosya adları, komutlar, çıktılar veya sohbet metinleri eklenmez.
+
+Mac’te mesaj göndermek için **Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik** altında **Codex Toolbox** izni gerekir. Tek Codex penceresi açık olmalı, yazı alanı boş olmalı ve önceki yanıt bitmiş olmalı. Sayacı farklı bir sohbete sabitlediysen önce o sohbeti Codex’te aç. Gönderim doğrulanamazsa taslağı kontrol et. Uygulama kendiliğinden yeniden göndermez.
+
+Eklentide düğme yalnızca sohbet mesajı göndermeyi destekleyen sürümlerde görünür. Tarayıcı önizlemesinde yalnızca kullanım bilgileri gösterilir.
+
 ## Sayılar ne anlama geliyor?
 
 **Chat total** sohbetin başından beri biriken girdi ve model çıktısının toplamıdır. Codex eski mesajları özetlediğinde son isteğin boyutu küçülebilir. Sohbet toplamı korunur. Önbellekten gelen tokenlar girdiye zaten dahildir.
@@ -69,7 +79,7 @@ Codex’i yeniden aç. Desteklenen sürümlerde yan panelden **Codex Toolbox** s
 
 - Uygulama `$CODEX_HOME` klasöründen Codex ayarlarını, açık sohbet bilgisini ve yerel kullanım kayıtlarını okur. Varsayılan klasör `~/.codex`. Haftalık pay hesabında aynı hesaptaki diğer sohbetlerin kullanım kayıtları da dikkate alınır. Birden fazla pencere açıksa Codex’in en son bildirdiği yerel sohbet izlenir.
 - Mac panelinde sohbet başlıkları, kısa tur açıklamaları ve dosya adları görünebilir. Komut ve çıktı dökümü yalnızca ilgili sekmelerden birini açtığında hesaplanır. Uygulama komutları yeniden çalıştırmaz ve proje dosyalarını açmaz.
-- Eklenti yalnızca Codex’in bildirdiği sohbete ait kullanım bilgilerini arayüze iletir. Uygulama sohbetleri değiştirmez, mesaj göndermez. Güncelleme eski sürümlerde kaydettiğin kişisel verileri silmez.
+- Eklenti yalnızca Codex’in bildirdiği sohbete ait kullanım bilgilerini arayüze iletir. Mesaj yalnızca **Explain usage** düğmesine bastığında gönderilir. Güncelleme eski sürümlerde kaydettiğin kişisel verileri silmez.
 - Ekran görüntüsü paylaşmadan önce içeriğini kontrol et. Kişisel profilleri, sohbet kayıtlarını, imza dosyalarını ve yerel uygulama paketlerini depoya ekleme.
 
 ## Testler

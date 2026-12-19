@@ -29,3 +29,14 @@ export async function refresh() {
   if (result.isError || !result._meta?.toolbox) throw new Error('Usage unavailable');
   return result._meta.toolbox;
 }
+
+export function canAsk() {
+  return !!app.getHostCapabilities()?.message?.text;
+}
+
+export async function ask(question) {
+  const result=await app.sendMessage({
+    role:'user',content:[{type:'text',text:question}]
+  },{timeout:12000});
+  return !result.isError;
+}

@@ -459,6 +459,29 @@ struct TokenDetails:View {
             }
         }.padding(.horizontal,6)
     }
+    private var explainAction:some View {
+        VStack(spacing:6) {
+            rule.frame(height:1)
+            if let issue=library.askIssue {
+                Text(issue.rawValue).codexFont(size:12).foregroundStyle(muted)
+                    .frame(maxWidth:.infinity,alignment:.leading).fixedSize(horizontal:false,vertical:true)
+                    .padding(.horizontal,6)
+            }
+            Button(action:library.askForExplanation) {
+                HStack(spacing:7) {
+                    if library.asking {ProgressView().controlSize(.small)}
+                    else {Image(systemName:"bubble.left").font(.system(size:13,weight:.medium))}
+                    Text(library.asking ? "Asking Codex…" : "Explain usage").codexFont(size:13,weight:.medium)
+                    Image(systemName:"arrow.up.right").font(.system(size:11,weight:.medium)).foregroundStyle(muted)
+                }.frame(maxWidth:.infinity).frame(height:32)
+                    .background(hover,in:Capsule()).contentShape(Capsule())
+            }.buttonStyle(.plain).disabled(library.asking || library.question==nil)
+                .help("Send a short question with this chat’s usage numbers to Codex.")
+                .accessibilityHint("Sends a question to the active Codex chat")
+                .accessibilityIdentifier("usage.explain")
+        }.padding(.horizontal,12).padding(.bottom,10)
+    }
+
     private var input:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:11) {
@@ -517,6 +540,9 @@ struct TokenDetails:View {
                     }
                 } else {
                     SourceDetails(library:library,tab:tab).id(tab.rawValue+(library.chat?.id ?? ""))
+                }
+                if library.question != nil || library.loadingBreakdown || library.asking || library.askIssue != nil {
+                    explainAction
                 }
             }
         }.codexFont(size:13).environment(\.locale,usageLocale)

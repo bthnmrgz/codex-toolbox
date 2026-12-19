@@ -28,12 +28,13 @@ try {
   assert.ok(contents[0].text.includes('Chat usage'));
   const result=await client.callTool({name:'open_toolbox',arguments:{},_meta:threadId ? {threadId} : {}});
   assert.ok(!result.isError);
-  const {thread,usage,weekly,credits}=result._meta.toolbox;
+  assert.ok(contents[0].text.includes('Explain usage'));
+  const {thread,usage,weekly,credits,question}=result._meta.toolbox;
   assert.equal(thread,threadId);
   console.log(JSON.stringify({
     version:client.getServerVersion().version,installedBundleMatches:true,
     threadEntry:meta['openai/ui'].entrypoints[0].type==='thread',readOnly:tools.every(t=>t.annotations?.readOnlyHint),
-    hasWeeklyShare:!!weekly,hasStandardEstimate:!!credits,matchedCurrentThread:!!thread && thread===threadId,
+    hasUsageQuestion:!!question,hasWeeklyShare:!!weekly,hasStandardEstimate:!!credits,matchedCurrentThread:!!thread && thread===threadId,
     last:usage?.last?.input??null,total:usage?.total?.input??null,recordedAt:usage?.at??null
   }));
 } finally {await client.close()}

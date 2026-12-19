@@ -24,6 +24,7 @@ test('local usage panel requires its own origin and session key and locks the co
     await expect(f.locator('#total')).toHaveText('110,448');
     expect(page.url()).toBe(origin+'/');
     await expect(f.getByRole('button')).toHaveCount(1);
+    await expect(f.locator('#explain')).toBeHidden();
     await page.reload();
     await expect(f.locator('#total')).toHaveText('110,448');
     await page.emulateMedia({colorScheme:'dark'});

@@ -33,7 +33,7 @@ mkdirSync(cache,{recursive:true});
 mkdirSync(join(dest,'MacOS'),{recursive:true});
 mkdirSync(resources,{recursive:true});
 const run=(cmd,args)=>execFileSync(cmd,args,{stdio:'inherit'});
-const inputs=['App','AutoStart','MenuShortcut','Content','InputDetails','SourceDetails','Library','Launcher','Theme','ShareAnchor',...(test?['Smoke']:[])].map(name=>'macos/'+name+'.swift');
+const inputs=['App','AutoStart','MenuShortcut','Content','InputDetails','SourceDetails','Library','Launcher','UsageChat','Theme','ShareAnchor',...(test?['Smoke']:[])].map(name=>'macos/'+name+'.swift');
 const swift=['swiftc','-swift-version','5','-target',(process.arch==='arm64'?'arm64':'x86_64')+'-apple-macosx14.0',
     '-module-cache-path',join(cache,'SwiftCache')];
 run('xcrun',[...swift,...(test?['-D','TOOLBOX_TEST']:['-O']),'-o',binary,...inputs]);

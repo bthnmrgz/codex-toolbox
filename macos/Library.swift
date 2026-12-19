@@ -62,6 +62,7 @@ struct Reply: Decodable {
     let usage: Tokens?
     let breakdown: InputBreakdown?
     let sources: SourceReport?
+    let question: String?
     let weekly: WeeklyQuota?
     let chats: [Chat]?
 }
@@ -203,6 +204,12 @@ enum Screen { case usage, chats }
     }
     @Published private(set) var sources:SourceReport?
     @Published private(set) var loadingSources=false
+    @Published private(set) var asking = false
+    @Published private(set) var askIssue: UsageChatIssue?
+    @Published private(set) var question: String?
+    var sendQuestion: ((String,String) async throws -> Void)?
+    private var askJob: Task<Void,Never>?
+    private var askVersion = 0
     @Published var usage: Tokens? {
         didSet {
             counterChanged()
@@ -334,6 +341,8 @@ enum Screen { case usage, chats }
     private func stopBreakdown() {
         guard breakdownThread != nil else {return}
         breakdownVersion &+= 1
+        cancelQuestion()
+        question=nil
         breakdownThread=nil
         breakdown=nil
         loadingBreakdown=false
@@ -345,6 +354,8 @@ enum Screen { case usage, chats }
         guard detailsVisible, let id = chat?.id else { stopBreakdown(); return }
         breakdownVersion &+= 1
         let expected = breakdownVersion
+        if breakdownThread != id { cancelQuestion() }
+        question=nil
         breakdownThread = id
         sources = nil
         loadingSources = false
@@ -372,9 +383,52 @@ enum Screen { case usage, chats }
                   self.chat?.id == id, self.usage == usage else { return }
             if case .success(let reply) = result, reply.error == nil {
                 self.breakdown = reply.breakdown
+                self.question = reply.question
             } else { self.breakdown = nil }
             self.loadingBreakdown = false
         }
+    }
+
+    func askForExplanation() {
+        guard detailsVisible, !asking, !readingCounter, !loadingBreakdown,
+              let id=chat?.id, id==breakdownThread, let question, let sendQuestion else {return}
+        let version=askVersion
+        asking=true
+        askIssue=nil
+        askJob=Task { @MainActor [weak self] in
+            guard let self else {return}
+            defer {
+                if self.askVersion==version {self.asking=false; self.askJob=nil}
+            }
+            do {
+                try await self.checkDestination(id,question)
+                try await sendQuestion(id,question)
+                if self.askVersion==version {self.closePanel()}
+            } catch {
+                if self.askVersion==version {self.askIssue=error as? UsageChatIssue ?? .changed}
+            }
+        }
+    }
+
+    private func cancelQuestion() {
+        askVersion &+= 1
+        askJob?.cancel()
+        askJob=nil
+        asking=false
+        askIssue=nil
+    }
+
+    // A pinned counter is for inspection. It never redirects the message.
+    func checkDestination(_ id:String,_ text:String) async throws {
+        let current:String? = await withCheckedContinuation { continuation in
+            helper.request(["op":"route"]) { result in
+                if case .success(let reply)=result,reply.error==nil {continuation.resume(returning:reply.routeID)}
+                else {continuation.resume(returning:nil)}
+            }
+        }
+        guard !Task.isCancelled, asking, detailsVisible, !readingCounter,
+              id==chat?.id, question==text else {throw UsageChatIssue.changed}
+        guard current==id else {throw UsageChatIssue.wrongChat}
     }
 
     func refresh() { fetch(probe:false) }

@@ -396,7 +396,49 @@ extension Controller {
             }
             await settle()
         }
+        expect(UsageChat.isComposer(role:"AXTextArea",classes:["ProseMirror"],parent:["ComposerLayoutBody-id"]) &&
+               !UsageChat.isComposer(role:"AXTextArea",classes:["ProseMirror"],parent:["browser"]) &&
+               !UsageChat.isComposer(role:"AXSearchField",classes:["ProseMirror"],parent:["ComposerLayoutBody"]),
+               "only the real Codex chat editor is eligible")
+        expect(UsageChat.isSend("Send") && UsageChat.isSend("Gönder") && !UsageChat.isSend("Stop") &&
+               !UsageChat.isSend("Queue") && !UsageChat.isSend("Send and delete"),
+               "send targets are exact and never include the busy controls")
+        expect(UsageChat.matches("\n","") && UsageChat.matches("","") && !UsageChat.matches(" ","") &&
+               UsageChat.matches("Question\n","Question") && !UsageChat.matches("My draft Question","Question"),
+               "protect existing drafts and reject incomplete or mixed text")
+        var attempts=0
+        library.sendQuestion={ id,question in
+            attempts+=1
+            self.expect(id==self.library.chat?.id && question.contains("101040") && question.contains("79990") &&
+                        question.contains("Dosya okumaları") && !question.contains(".swift") && !question.contains("Optimize"),
+                        "button uses only aggregate counts for the current chat")
+            throw UsageChatIssue.draft
+        }
+        await clickDetail(192,547)
+        expect(panel.isVisible && attempts==1 && library.askIssue == .draft && !library.asking,
+               "Explain usage handles a protected draft inline")
+        capture(panel.contentView!,name:"explain-draft")
+        library.sendQuestion={ _,_ in
+            attempts+=1
+            try await Task.sleep(for:.milliseconds(90))
+        }
+        library.askForExplanation()
+        library.askForExplanation()
+        await waitFor { !self.library.asking }
+        expect(attempts==2 && !panel.isVisible && library.question==nil,"rapid clicks submit once and close on success")
+        _=launcher.accessibilityPerformPress()
+        await waitFor { self.library.question != nil }
+        library.askForExplanation()
+        close()
+        await settle()
+        expect(attempts==2 && library.askIssue==nil,"dismissal cancels before an outgoing action")
+        _=launcher.accessibilityPerformPress()
+        await waitFor { self.library.question != nil }
+        library.sendQuestion=nil
+        await settle()
         await clickDetail(220,65)
+        await waitFor { !self.library.loadingSources }
+        await settle()
         expect(library.tab == .files,"files tab opens")
         capture(panel.contentView!,name:"source-files")
         await clickDetail(72,279)
@@ -587,6 +629,16 @@ extension Controller {
         button.appearance=panel.appearance
         await waitFor { !self.library.loadingBreakdown && !self.library.loadingSources }
         await settle()
+        var redirected=false
+        library.sendQuestion={ _,_ in redirected=true }
+        library.askForExplanation()
+        await waitFor { !self.library.asking }
+        expect(!redirected && library.askIssue == .wrongChat && panel.isVisible,
+               "a pinned chat cannot send to a different active conversation")
+        library.sendQuestion=nil
+        library.openChats()
+        library.openUsage()
+        await waitFor { !self.library.loadingBreakdown }
         expect(library.breakdown?.turns.first?.calls.first?.input==505,"pinned input breakdown belongs to the selected chat")
         library.tab = .files
         await waitFor { !self.library.loadingSources }

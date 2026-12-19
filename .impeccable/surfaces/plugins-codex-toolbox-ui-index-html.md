@@ -9,6 +9,6 @@ related_targets: ["plugins/codex-toolbox/ui/panel.css","plugins/codex-toolbox/ui
 
 Show a single chat’s cumulative usage in the Codex side panel. Use the host theme, right-aligned tabular numbers and a visible keyboard focus ring.
 
-The summary separates input, model output, estimated weekly share and standard credits. Explain unavailable estimates and withhold old metrics on errors or missing chat identity. The only actions are refreshing and expanding the credit details.
+The summary separates input, model output, estimated weekly share and standard credits. Explain unavailable estimates and withhold old metrics on errors or missing chat identity. Allow refreshing and expanding credit details. Show Explain usage only when a valid question exists and the host can send text. Recheck the thread before sending.
 
 Keep the column readable at small widths. Verify both themes, keyboard access, loading, missing records, a measured zero and changing counts in the isolated browser tests.

@@ -1,6 +1,6 @@
 # Codex Toolbox
 
-A read-only companion for people who want to understand how much a Codex chat uses and why.
+A companion for people who want to understand how much a Codex chat uses and why.
 
 ## What the user sees
 
@@ -16,4 +16,4 @@ The Mac counter beside Share shows the cumulative chat total and an estimate of 
 
 ## Scope
 
-Read local Codex records. The plugin returns only the requesting chat’s metrics. The application does not need to change a conversation, execute a command from history or open a project file. Load the source report only on demand and release it when the panel closes. Keep screenshots and tests on synthetic records.
+Read local Codex records. The plugin returns only the requesting chat’s metrics. Only an explicit click on Explain usage sends a question to the active Codex chat. Include validated counts and fixed activity categories only. Protect drafts, reject mismatched chats and never retry a send automatically. Do not execute commands from history or open project files. Load the source report only on demand and release it when the panel closes. Keep screenshots and tests on synthetic records.

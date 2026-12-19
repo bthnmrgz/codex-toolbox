@@ -56,13 +56,69 @@ test('refresh shows cumulative totals in the host theme',async({page,panel})=>{
   await expect(f.locator('#output')).toHaveText('123');
   await expect(f.locator('#weekly')).toHaveText('—');
   await expect(f.locator('#credits')).toHaveText('—');
-  await expect(f.getByRole('button')).toHaveCount(1);
+  await expect(f.getByRole('button')).toHaveCount(2);
   await page.evaluate(()=>window.changeTheme('dark',{'--color-background-primary':'#202123'}));
   await expect(f.locator('html')).toHaveCSS('color-scheme','dark');
   await expect(f.locator('html')).toHaveCSS('background-color','rgb(32, 33, 35)');
   appendFileSync(file,record(11111));
   await f.getByRole('button',{name:'Refresh usage'}).click();
   await expect(f.locator('#total')).toHaveText('133,332');
+});
+
+test('Explain usage sends only the latest question once after an explicit click',async({page,panel})=>{
+  const {frame:f,mount,file,tool}=panel;
+  await mount({messages:'deferred'});
+  const button=f.getByRole('button',{name:'Explain usage'});
+  await expect(button).toBeVisible();
+  await button.evaluate(el=>el.click());
+  expect(await page.evaluate(()=>window.sent)).toEqual([]);
+  appendFileSync(file,record(12345));
+  const {question}=(await tool('toolbox_state'))._meta.toolbox;
+  expect(question).toBeTruthy();
+  await button.dblclick();
+  await expect(f.locator('#feedback')).toContainText('Asking Codex');
+  await expect(button).toBeDisabled();
+  await expect(f.locator('#total')).toHaveText('148,140');
+  await page.evaluate(()=>window.finishSend());
+  await expect(f.locator('#feedback')).toHaveText('Sent to this chat.');
+  await expect(button).toBeEnabled();
+  expect(await page.evaluate(()=>window.sent)).toEqual([{role:'user',content:[{type:'text',text:question}]}]);
+});
+
+test('unsupported hosts, changed chat and missing questions never enable a send',async({page,panel})=>{
+  const {frame:f,mount}=panel;
+  for (const messages of [false,'images']) {
+    await mount({messages});
+    await expect(f.locator('#explain')).toBeHidden();
+  }
+  await mount();
+  await page.evaluate(thread=>window.sendState({thread,usage:{total:{input:0}}}),id);
+  await expect(f.locator('#explain')).toBeHidden();
+  await f.locator('#refresh').click();
+  await expect(f.locator('#explain')).toBeVisible();
+  await page.evaluate(()=>{
+    const call=window.tool;
+    window.tool=async(...args)=>{
+      const result=await call(...args);
+      result._meta.toolbox.thread='other';
+      return result;
+    };
+  });
+  await f.locator('#explain').click();
+  await expect(f.locator('#status')).toContainText('chat changed');
+  expect(await page.evaluate(()=>window.sent)).toEqual([]);
+});
+
+test('host rejections and unconfirmed messages give feedback without retrying',async({page,panel})=>{
+  for (const [messages,notice] of [['rejected','declined'],['error','confirm delivery']]) {
+    await panel.mount({messages});
+    const button=panel.frame.locator('#explain');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(panel.frame.locator('#feedback')).toContainText(notice);
+    await expect(button).toBeEnabled();
+    expect(await page.evaluate(()=>window.sent.length)).toBe(1);
+  }
 });
 
 test('the panel hides stale usage when a thread is unavailable or changes',async({page,panel})=>{
@@ -97,6 +153,8 @@ for (const [width,height,theme] of [[380,820,'light'],[380,820,'dark'],[320,600,
       ...Array.from(el.querySelectorAll('main,header,section,footer')).map(n=>n.scrollWidth-n.clientWidth)]);
     expect(Math.max(...await dimensions())).toBe(0);
     await f.locator('#refresh').focus();
+    await page.keyboard.press('Tab');
+    await expect(f.locator('#explain')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(f.locator('summary')).toBeFocused();
     await page.keyboard.press('Enter');
