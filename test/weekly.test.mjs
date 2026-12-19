@@ -236,6 +236,22 @@ test('a large tool result in the middle of a period does not hide the boundary o
   assert.equal(state().weekly,null);
 });
 
+test('a large first attachment in another chat keeps Compare available for both chats',t=>{
+  const {add,route,state}=fixture(t);
+  add(1,sample(30,now-200,[100]));
+  const file=add(2,'');
+  appendFileSync(file,'{"type":"response_item","payload":{"image":"');
+  const part=Buffer.alloc(1024*1024,65);
+  for(let i=0;i<19;i++) appendFileSync(file,part);
+  appendFileSync(file,'"}}\n'+sample(40,now-100,[100]));
+  for(const n of [1,2]){
+    route(n);
+    const {weekly}=state();
+    assert.equal(weekly?.chatPercent,5);
+    assert.equal(weekly.comparison.rows.find(row=>row.current).percent,5);
+  }
+});
+
 test('a repeated total on plan change does not charge the last call twice',t=>{
   const {add,route,state}=fixture(t);
   add(1,sample(80,now-300,[1000],{plan:'pro'})+

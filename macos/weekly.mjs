@@ -109,12 +109,14 @@ function sameWeek(a,b) {
 // Locate the first snapshot of this plan/window in a long-lived chat.
 // Searching by byte position avoids replaying months of messages on startup.
 function firstOfWeek(fd,last) {
+  // A large attachment may precede even the first count. Keep the search
+  // bounded and allow a full metric of overlap at the edge of each probe.
+  const maxProbeGap=32*1024*1024;
   let low=0,first=last,previous=null;
   while (first.end-low>128*1024) {
     const mid=Math.floor((low+first.end)/2);
-    // A probe may land in a large image or tool result.
-    const sample=latest(fd,mid,Math.min(mid-low+65536,8*1024*1024));
-    if (!sample && mid-low>8*1024*1024) return null;
+    const sample=latest(fd,mid,Math.min(mid-low,maxProbeGap)+65536);
+    if (!sample && mid-low>maxProbeGap) return null;
     if (sample && sameWeek(sample.quota,last.quota)) first=sample;
     else {
       low=mid;
