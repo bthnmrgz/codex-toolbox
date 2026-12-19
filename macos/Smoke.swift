@@ -376,6 +376,10 @@ extension Controller {
         expect(library.credits?.total==5.1329 && library.credits?.uncached==4.21 &&
                library.credits?.cached==0.7999 && library.credits?.output==0.123,
                "credit estimate splits actual chat tokens into three non-overlapping costs")
+        expect(library.credits?.apiUSD==0.205316 && apiPriceLabel(library.credits?.apiUSD)=="≈ $0.21",
+               "Credits shows the same chat’s estimated standard API cost in dollars")
+        expect(apiPriceLabel(nil)=="—" && apiPriceLabel(0)=="≈ $0.00" && apiPriceLabel(0.000001)=="<$0.0001",
+               "missing, zero, and sub-cent estimates stay distinct")
         expect(handleMenuKey(key(kVK_RightArrow)) && library.tab == .commands,"arrows switch Advanced tabs")
         expect(handleMenuKey(key(kVK_Escape)) && library.overview == .credits && library.screen == .usage &&
                library.sources==nil,"Escape leaves Advanced and releases file details")
@@ -687,6 +691,8 @@ extension Controller {
                library.sources?.files.contains{$0.title=="Library.swift"}==false,"pinned file totals follow only the selected chat")
         expect(library.credits?.models==["gpt-6.2-sol"] && library.credits?.total==0.1809875,
                "pinned credit estimate uses the selected chat’s own model and totals")
+        expect(library.credits?.apiUSD==0.0072395 && apiPriceLabel(library.credits?.apiUSD)=="≈ $0.0072",
+               "the pinned model’s API cost replaces the previous chat without rounding down to zero")
         await settle()
         checkMenuSurface(dark:true)
         capture(panel.contentView!,name:"usage")

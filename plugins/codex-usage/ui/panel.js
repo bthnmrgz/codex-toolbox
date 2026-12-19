@@ -5,6 +5,13 @@ const number = new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
 const stamp = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const format = value => Number.isFinite(value) ? number.format(value) : '—';
 const estimate = value => value > 0 && value < 0.01 ? '<0.01' : format(value);
+function apiPrice(value) {
+  if (!Number.isFinite(value) || value<0) return 'unavailable';
+  if (value>0 && value<0.0001) return '<$0.0001';
+  const digits=value>0 && value<0.01 ? 4:2;
+  return '≈ '+value.toLocaleString('en-US',{style:'currency',currency:'USD',
+    minimumFractionDigits:digits,maximumFractionDigits:digits});
+}
 let connected=false,reading=false,thread,timer,revision=0;
 let asking=false,hasQuestion=false;
 
@@ -73,7 +80,7 @@ function show({thread:id,usage,weekly,credits,question}) {
   showComparison(weekly);
   $('credits').textContent=credits ? estimate(credits.total) : '—';
   $('cost-note').textContent=credits
-    ? 'Based on Standard rates. Actual charges may vary.'
+    ? 'Standard API equivalent '+apiPrice(credits.apiUSD)+' · Estimate only'
     : 'The Standard estimate needs complete model and token records.';
   $('rates').hidden=!credits;
   if (credits) {

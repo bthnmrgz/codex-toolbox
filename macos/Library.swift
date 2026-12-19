@@ -36,6 +36,7 @@ struct InputTurn: Decodable, Equatable {
 
 struct CreditEstimate:Decodable,Equatable {
     let uncached,cached,output,total:Double
+    let apiUSD:Double?
     let models:[String]
     let rates:[Double]?
 }

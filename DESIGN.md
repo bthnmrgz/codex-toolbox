@@ -9,7 +9,7 @@ Keep the counter aligned with Share. Use the host theme and a rounded background
 Use a 392 × 400 point overview and a 438 × 574 point Advanced panel at the default scale. Align the right edge with the counter beside Share, constrain it to the display and scroll long content. The 60 ms opening fade leaves hit targets fixed. Respect Reduce Motion and Increase Contrast.
 
 - Use the chat title as the picker and keep the close button on the right. Show the chat’s weekly share above the Credits and Compare tabs.
-- Open on Credits. Match the stacked bar to the New context, Reused context and Model replies rows. Let the model and Standard rates row reveal token counts and rates.
+- Open on Credits. Pair estimated credits with the same chat’s estimated API cost in USD. Keep the three rows in credit units. Match the stacked bar to the New context, Reused context and Model replies rows. Let the model and Standard rates row reveal token counts and rates.
 - Keep estimated credits visible above Compare. Mark the current plan, use a consistent 0–100% bar scale and keep percentages above 100% legible. Identify the model, source and date.
 - Place Advanced and Explain usage in the overview footer. Open Advanced on Input, followed by Files, Commands and Outputs.
 - Use tabular numerals, quiet separators, a single accent color and a clear focus state.

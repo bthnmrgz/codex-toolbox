@@ -1,6 +1,6 @@
 {
   "name": "codex-usage",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "See this chat’s token usage, estimated Standard credits and share of your weekly quota.",
   "mcpServers": "./.mcp.json",
   "interface": {

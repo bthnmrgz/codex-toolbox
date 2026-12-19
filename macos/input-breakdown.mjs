@@ -79,6 +79,7 @@ function record(s,p,timestamp) {
   const at=Date.parse(timestamp);
   const detail=s.details.size===1 && kinds.size===1 ? s.details.values().next().value : undefined;
   s.pending={turn:p.turn_id,model:standardRate(p.model)?p.model:null,output:p.usage.output_tokens,
+    writes:p.usage.cache_write_input_tokens,
     usage:{input,cached,kind,detail,at:Number.isFinite(at)?at/1000:0}};
   s.details.clear();
   s.end=end;
@@ -96,7 +97,10 @@ function confirm(s,info) {
     // An input-only match can still be used for the activity tree, but not
     // for pricing a different cache/output mix at this request's model rate.
     const priced=last.cached_input_tokens===s.pending.usage.cached && last.output_tokens===s.pending.output;
-    s.calls.push({...s.pending,end,model:priced?s.pending.model:null});
+    const recorded=s.pending.writes, confirmed=last.cache_write_input_tokens;
+    const writes=recorded===undefined ? confirmed :
+      (confirmed===undefined || recorded===confirmed ? recorded:null);
+    s.calls.push({...s.pending,end,model:priced?s.pending.model:null,writes});
   }
   s.pending=null;
   s.reported=end;

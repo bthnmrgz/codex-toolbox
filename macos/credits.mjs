@@ -10,6 +10,18 @@ const rates=new Map([
   ['gpt-5.6-luna',[5,0.5,30]],['gpt-5.5-sol',[125,12.5,625]]
 ]);
 
+// Standard API USD per 1M tokens [input, cached input, output], 2026-12-19.
+// https://developers.openai.com/api/docs/pricing.md
+// Keep API prices independent of credit rates. No matching API listing for gpt-5.5-sol.
+const apiRates=new Map([
+  ['gpt-6.3-astra',[8,0.4,40]],['gpt-6.2-astra',[8,0.4,40]],
+  ['gpt-6.2-sol',[2,0.1,10]],['gpt-6.1-sol',[2,0.1,10]],
+  ['gpt-6.1-terra',[1,0.05,5]],['gpt-6-astra',[10,1,50]],
+  ['gpt-6-sol',[2,0.2,10]],['gpt-6-luna',[0.1,0.01,0.5]],
+  ['gpt-5.6-sol',[5,0.5,30]],['gpt-5.6-terra',[2,0.2,12]],
+  ['gpt-5.6-luna',[0.2,0.02,1.2]]
+]);
+
 export function standardRate(model) {
   return rates.get(model);
 }
@@ -28,16 +40,35 @@ export function weight(usage,rate) {
   return (i-c)*rate[0]+c*rate[1]+o*rate[2];
 }
 
+// Charge the entire individual request at long rates above 272K input tokens,
+// including cache reads. Reported writes replace ordinary input at the default
+// 30-minute rate. https://developers.openai.com/api/docs/guides/prompt-caching
+function apiCost(model,input,cached,output,writes=0) {
+  const rate=apiRates.get(model);
+  if (!rate || !count(writes) || writes>input-cached) return null;
+  const long=input>272000;
+  const fresh=input-cached-writes;
+  // Accumulate in billionths of a dollar to avoid rounding small calls to zero.
+  const inputPrice=Math.round(rate[0]*1000)*(long?2:1);
+  const cachedPrice=Math.round(rate[1]*1000)*(long?2:1);
+  const outputPrice=Math.round(rate[2]*1000)*(long?1.5:1);
+  return fresh*inputPrice+writes*(inputPrice*1.25)+cached*cachedPrice+output*outputPrice;
+}
+
 export function estimateCredits(calls,totals) {
   if (!valid(totals.input,totals.cached,totals.output)) return null;
   const models=new Set();
   let input=0,hits=0,generated=0;
-  let uncached=0,cached=0,output=0;
+  let uncached=0,cached=0,output=0,apiNanos=0;
   for (const call of calls) {
     if (call.end>totals.input) break;
     const rate=standardRate(call.model);
     const i=call.usage.input,c=call.usage.cached,o=call.output;
     if (!rate || !valid(i,c,o)) return null;
+    if (apiNanos!==null) {
+      const amount=apiCost(call.model,i,c,o,call.writes);
+      apiNanos=amount!==null && Number.isSafeInteger(apiNanos+amount) ? apiNanos+amount:null;
+    }
     models.add(call.model);
     input+=i;
     hits+=c;
@@ -52,5 +83,6 @@ export function estimateCredits(calls,totals) {
   const unit=1_000_000;
   return {uncached:uncached/unit,cached:cached/unit,output:output/unit,
     total:(uncached+cached+output)/unit,models:[...models],
+    apiUSD:apiNanos===null?null:apiNanos/1e9,
     rates:models.size===1?standardRate(models.values().next().value):null};
 }

@@ -172,13 +172,19 @@ for (const [width,height,theme] of [[380,820,'light'],[380,820,'dark'],[320,600,
     await page.setViewportSize({width,height});
     await mount({theme});
     const state=(await panel.tool('usage_state'))._meta.toolbox;
-    state.credits={uncached:3.5,cached:0.13,output:0.05,total:3.68};
+    state.credits={uncached:3.5,cached:0.13,output:0.05,total:3.68,apiUSD:0.1472};
     state.weekly={chatPercent:0.006,resetsAt:Math.floor(Date.now()/1000)+86400};
     await page.evaluate(s=>window.sendState(s),state);
     await expect(f.locator('#weekly')).toHaveText('<0.01%');
     await expect(f.locator('#quota-note')).toContainText('Estimate for this chat');
     await expect(f.locator('#credits')).toHaveText('3.68');
-    await expect(f.locator('#cost-note')).toContainText('Standard');
+    await expect(f.locator('#cost-note')).toContainText('Standard API equivalent ≈ $0.15');
+    state.credits.apiUSD=null;
+    await page.evaluate(s=>window.sendState(s),state);
+    await expect(f.locator('#cost-note')).toContainText('equivalent unavailable');
+    state.credits.apiUSD=0.1472;
+    await page.evaluate(s=>window.sendState(s),state);
+    await expect(f.locator('#cost-note')).toContainText('$0.15');
     const path=process.env.TOOLBOX_CAPTURE;
     if (path) await page.screenshot({path:join(path,'panel-'+width+'-'+theme+'.png')});
     const dimensions=async()=>f.locator('html').evaluate(el=>[el.scrollWidth-el.clientWidth,

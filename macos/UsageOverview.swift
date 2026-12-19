@@ -45,6 +45,14 @@ private func creditCount(_ n:Double) -> String {
     return n.formatted(.number.precision(.fractionLength(2)).locale(usageLocale))
 }
 
+func apiPriceLabel(_ dollars:Double?) -> String {
+    guard let dollars,dollars.isFinite,dollars>=0 else {return "—"}
+    if dollars>0 && dollars<0.0001 {return "<$0.0001"}
+    let digits=dollars>0 && dollars<0.01 ? 4:2
+    let amount=dollars.formatted(.currency(code:"USD").precision(.fractionLength(digits)).locale(usageLocale))
+    return "≈ "+amount
+}
+
 private struct CreditSummary:View {
     let estimate:CreditEstimate
     let usage:Tokens.Count
@@ -79,6 +87,26 @@ private struct CreditSummary:View {
         ]
     }
 
+    private var totals:some View {
+        HStack(alignment:.top,spacing:10) {
+            VStack(alignment:.leading,spacing:2) {
+                Text("Estimated credits").codexFont(size:12.5,weight:.medium).foregroundStyle(muted)
+                Text(verbatim:creditCount(estimate.total)).codexFont(size:23,weight:.semibold)
+            }.accessibilityElement(children:.combine)
+                .help("Credits measure Codex usage. Your plan can cover this work.")
+            Spacer(minLength:0)
+            VStack(alignment:.trailing,spacing:2) {
+                Text("API equivalent").codexFont(size:12.5,weight:.medium).foregroundStyle(muted)
+                Text(verbatim:apiPriceLabel(estimate.apiUSD)).codexFont(size:23,weight:.semibold)
+            }.accessibilityElement(children:.combine)
+                .accessibilityIdentifier("usage.apiEquivalent")
+                .accessibilityLabel("Estimated API equivalent in US dollars")
+                .accessibilityValue(estimate.apiUSD==nil ? "Unavailable":apiPriceLabel(estimate.apiUSD))
+                .help(estimate.apiUSD==nil ? "API pricing or cache data is missing for part of this chat." :
+                    "Estimated cost of the same tokens at standard API prices in USD. For comparison only.")
+        }.lineLimit(1).minimumScaleFactor(0.65)
+    }
+
     private func bar(_ categories:[Part]) -> some View {
         let visible=categories.filter{$0.amount>0}
         return GeometryReader { proxy in
@@ -107,7 +135,7 @@ private struct CreditSummary:View {
             Text(verbatim:percentage).foregroundStyle(muted).codexFont(size:12.5)
             Text(verbatim:creditCount(part.amount)).codexFont(size:13,weight:.medium)
                 .frame(minWidth:52*scale,alignment:.trailing)
-        }.lineLimit(1).minimumScaleFactor(0.78).frame(minHeight:32*scale)
+        }.lineLimit(1).minimumScaleFactor(0.78).frame(minHeight:30*scale)
             .accessibilityElement(children:.combine)
             .help("\(part.detail) · \(usageCount(part.tokens)) tokens")
     }
@@ -134,25 +162,21 @@ private struct CreditSummary:View {
                     }
                 }.lineLimit(1).minimumScaleFactor(0.7).frame(height:23*scale)
             }
-            Text(estimate.rates==nil ? "Rates vary by model. The estimate uses each request’s model at standard speed." :
-                "Rates are per million tokens. Your plan and speed settings can affect actual charges.")
+            Text(estimate.apiUSD==nil ? "API pricing or cache data is missing. The credit estimate is still available." :
+                "Credits measure Codex usage. The USD estimate shows what the same tokens would cost via the API.")
                 .foregroundStyle(muted).fixedSize(horizontal:false,vertical:true).padding(.top,5*scale)
-        }.codexFont(size:12).frame(minHeight:132*scale,alignment:.center)
+        }.codexFont(size:12).frame(minHeight:126*scale,alignment:.center)
     }
 
     var body:some View {
         let categories=parts
         ScrollView {
             VStack(alignment:.leading,spacing:0) {
-                HStack(spacing:6) {
-                    Text("Estimated credits").codexFont(size:14,weight:.semibold)
-                    Spacer(minLength:0)
-                    Text(verbatim:creditCount(estimate.total)).codexFont(size:26,weight:.semibold)
-                }.lineLimit(1).minimumScaleFactor(0.72)
+                totals
                 if expanded {
                     rateDetails(categories)
                 } else {
-                    bar(categories).padding(.top,15*scale).padding(.bottom,11*scale)
+                    bar(categories).padding(.top,11*scale).padding(.bottom,8*scale)
                     ForEach(categories,id:\.label) {part in row(part)}
                 }
                 Button {expanded.toggle()} label:{
@@ -165,9 +189,9 @@ private struct CreditSummary:View {
                 }.buttonStyle(.plain).foregroundStyle(hovering || expanded ? Color.primary:muted)
                     .accessibilityIdentifier("usage.rates")
                     .accessibilityValue(expanded ? "Expanded":"Collapsed")
-                    .onHover {hovering=$0}.padding(.top,7*scale)
+                    .onHover {hovering=$0}.padding(.top,5*scale)
                     .help(expanded ? "Show credit distribution" : "Show token counts and standard credit rates")
-            }.monospacedDigit().padding(.horizontal,20).padding(.vertical,8*scale)
+            }.monospacedDigit().padding(.horizontal,20).padding(.vertical,6*scale)
         }.scrollBounceBehavior(.basedOnSize)
     }
 }

@@ -39,7 +39,11 @@ The optional plugin shows the same button when the host supports chat messages. 
 
 ## How the numbers work
 
-The **Credits** tab estimates the cost of new context (uncached input), reused context (cached input) and model replies (output) at standard rates. Plan coverage, speed and pricing changes can affect actual charges.
+**Estimated credits** measures this chat’s [Codex usage](https://learn.chatgpt.com/docs/pricing#token-rates) in credits. Purchase prices vary by plan. The three rows show how new context, reused context and model replies contribute to that total.
+
+**API equivalent** estimates what the same tokens would cost at [standard API prices](https://developers.openai.com/api/docs/pricing) in USD. The comparison adds no charge. For example, a single GPT-6.3 Astra request with 20,000 fresh input tokens, 100,000 cache hits and 1,000 output tokens comes to 6 credits or about $0.24 via the API.
+
+Each request uses its own model rates. Above 272,000 input tokens including cache hits, long rates apply to the whole request. Reported [cache writes](https://developers.openai.com/api/docs/guides/prompt-caching) use the default 30-minute rate. Tool fees and speed premiums are excluded. Missing prices or incomplete records leave the dollar estimate unavailable. The app uses local rates from December 19, 2026 and makes no API call for this calculation.
 
 **Chat total** adds cumulative input and model output. Context compaction can shrink the latest request while the chat total stays intact. Cached tokens are part of input and count once.
 

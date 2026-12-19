@@ -41,7 +41,11 @@ Eklentide düğme yalnızca sohbet mesajı göndermeyi destekleyen sürümlerde 
 
 ## Sayılar ne anlama geliyor?
 
-**Estimated credits** yeni içeriğin (New context), önbellekten gelen içeriğin (Reused context) ve model yanıtlarının (Model replies) tahmini kredi karşılığıdır. Uygulama standart hız tarifesini kullanır. Plan, hız ve fiyat değişiklikleri gerçek tutarı etkileyebilir.
+**Estimated credits** sohbetin tahmini [Codex kredi](https://learn.chatgpt.com/docs/pricing#token-rates) tüketimidir. Kredi, Codex’in kullanım birimidir. Satın alma fiyatı plana göre değişebilir. Üç satır yeni içeriğin, önbellekten gelen içeriğin ve model yanıtlarının kredi paylarını gösterir.
+
+**API equivalent** aynı tokenların [standart API fiyatlarıyla](https://developers.openai.com/api/docs/pricing) tahmini dolar karşılığıdır. Bu karşılaştırma ek ücret oluşturmaz. Örneğin GPT-6.3 Astra’da 20.000 yeni girdi, 100.000 önbellek ve 1.000 çıktı tokenı tek istekte 6 kredi ve yaklaşık 0,24 dolar eder.
+
+Hesap her isteğin modelini ve uzunluğunu ayrı değerlendirir. 272.000 girdi tokenı aşılırsa o isteğin tamamı uzun tarifeye girer. Kayıtlarda görülen [önbellek yazımlarında](https://developers.openai.com/api/docs/guides/prompt-caching) varsayılan 30 dakika esas alınır. Araç ücretleri ve hız farkları hariçtir. Kayıt veya fiyat eksikse dolar tahmini boş kalır. 19 Aralık 2026 tarifeleri uygulamada saklanır. Hesap için API çağrısı yapılmaz.
 
 **Chat total** sohbetin başından beri biriken girdi ve model çıktısının toplamıdır. Codex eski mesajları özetlediğinde son isteğin boyutu küçülebilir. Sohbet toplamı korunur. Önbellekten gelen tokenlar girdiye zaten dahildir.
 

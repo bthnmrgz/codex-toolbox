@@ -78,6 +78,7 @@ test('the panel reports Standard credits and this chat’s quota share without e
   assert.deepEqual(weekly.comparison.rows.find(row=>row.current),{plan:'Pro 200',percent:3,current:true});
   assert.ok(weekly.comparison.rows[0].percent>33 && weekly.comparison.rows[0].percent<34);
   assert.equal(credits.total,12);
+  assert.equal(credits.apiUSD,0.48);
   assert.deepEqual(usage.total,{input:240000,cached:200000,output:2000});
   assert.match(question,/Toplam girdi 240000/);
   assert.match(question,/Kullanıcı mesajları sonrası 1 isteğin toplam girdideki payı yaklaşık %50/);
